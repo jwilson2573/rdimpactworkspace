@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "R&D Impact Workspace"
+description = "A one-stop internal portal for 500+ R&D researchers globally: a live R&D impact KPI banner, resources and tools organized by researcher needs (ideation, prototyping, showing impact), cross-tool reminders, leadership updates (QBR decks, all-R&D messages), and a who-to-ask directory."
+version = "1.0.0"
+id = "artifacts/rd-impact-workspace"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20406
+
+[services.development]
+run = "pnpm --filter @workspace/rd-impact-workspace run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rd-impact-workspace", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/rd-impact-workspace/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20406"
+BASE_PATH = "/"
