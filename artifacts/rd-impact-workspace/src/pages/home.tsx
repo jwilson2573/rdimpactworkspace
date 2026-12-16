@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
   ArrowUpRight, ArrowRight, Search, CornerDownLeft, Lightbulb, Hammer, NotebookPen, Gauge,
-  Link2, FileText, Megaphone, Users, Handshake, X, Command,
+  Link2, FileText, Megaphone, Users, Handshake, X, Command, ChevronDown, Download,
 } from "lucide-react";
 import {
-  sections, resources, kpis, qbrDecks, messages, contacts, KPI_DASHBOARD_URL, leadershipName,
+  sections, resources, headlineKpis, kpiTeams, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
   type Resource, type SectionId,
 } from "@/data/workspace";
+import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
 
 const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, log: NotebookPen, see: Gauge };
 const byId = (id: string) => resources.find((r) => r.id === id);
@@ -51,7 +52,7 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, value]);
-  return <span ref={ref}>{v.toFixed(decimals)}</span>;
+  return <span ref={ref}>{v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}</span>;
 }
 
 function ExtLink({ url, children, className, testId }: { url: string | null; children: React.ReactNode; className?: string; testId: string }) {
@@ -109,8 +110,8 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
             <span className="flex items-center gap-2 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary-foreground">
               <span className="live-dot h-2 w-2 rounded-full bg-accent" /> Live R&D Impact
             </span>
-            <span className="rounded-full border border-accent/60 px-3 py-1 text-xs font-medium text-accent" data-testid="text-sample-label">
-              Sample figures — connect to live dashboard
+            <span className="rounded-full border border-accent/60 px-3 py-1 text-xs font-medium text-accent" data-testid="text-report-date">
+              R&D KPI Dashboard · Report date {KPI_REPORT_DATE}
             </span>
           </motion.div>
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
@@ -120,7 +121,7 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
             </motion.h1>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="space-y-4 lg:pb-2">
               <p className="text-base text-secondary-foreground/75 md:text-lg">
-                This is how R&D is moving the firm this quarter. Each number is fed by a tool you use — log the work, and it shows up here.
+                This is how R&D is moving the firm. Many of these numbers come straight from the tools you use — log the work, and it shows up here.
               </p>
               <a href={KPI_DASHBOARD_URL} target="_blank" rel="noreferrer" data-testid="link-open-kpi-dashboard"
                 className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-foreground transition-transform hover:-translate-y-0.5">
@@ -129,20 +130,20 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
             </motion.div>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-secondary-foreground/15 sm:grid-cols-2 lg:grid-cols-5">
-            {kpis.map((k, i) => (
-              <motion.div key={k.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07 }}
-                className={`group flex flex-col bg-secondary p-5 transition-colors hover:bg-[hsl(226_55%_22%)] ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""}`} data-testid={`card-kpi-${k.id}`}>
+            {headlineKpis.map((k, i) => (
+              <motion.div key={k.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07 }}
+                className={`group flex flex-col bg-secondary p-5 transition-colors hover:bg-[hsl(226_55%_22%)] ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""}`} data-testid={`card-kpi-${i}`}>
                 <span className="text-xs font-medium uppercase tracking-wider text-secondary-foreground/60">{k.label}</span>
-                <span className="font-num mt-3 text-4xl font-semibold text-accent md:text-5xl" data-testid={`text-kpi-value-${k.id}`}>
+                <span className="font-num mt-3 text-4xl font-semibold text-accent md:text-[2.75rem]" data-testid={`text-kpi-value-${i}`}>
                   {k.prefix}<CountUp value={k.value} decimals={k.decimals} />{k.suffix}
                 </span>
-                <span className="font-num mt-1 text-xs text-primary">{k.delta}</span>
+                <span className="font-num mt-1 text-xs text-primary">{k.team}</span>
                 <div className="mt-auto border-t border-secondary-foreground/15 pt-3 mt-5">
                   <span className="text-[11px] uppercase tracking-wider text-secondary-foreground/50">How you contribute</span>
                   <p className="mt-1 text-sm text-secondary-foreground/85">{k.contribute}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {k.fedBy.map((f) => (
-                      <button key={f} onClick={() => jump(f)} data-testid={`button-kpi-feeder-${k.id}-${f}`}
+                      <button key={f} onClick={() => jump(f)} data-testid={`button-kpi-feeder-${i}-${f}`}
                         className="rounded-full bg-secondary-foreground/10 px-2 py-0.5 text-[11px] text-secondary-foreground/85 transition-colors hover:bg-primary hover:text-primary-foreground">
                         {byId(f)?.name.split(" —")[0]}
                       </button>
@@ -152,9 +153,56 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
               </motion.div>
             ))}
           </div>
+          <TeamKpis jump={jump} />
         </div>
       </div>
     </section>
+  );
+}
+
+function TeamKpis({ jump }: { jump: (id: string) => void }) {
+  const [team, setTeam] = useState(kpiTeams[0].id);
+  const t = kpiTeams.find((x) => x.id === team)!;
+  return (
+    <div className="mt-8">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span className="text-xs font-bold uppercase tracking-widest text-secondary-foreground/60">All KPIs by team</span>
+        <div className="flex flex-wrap gap-1.5" role="tablist">
+          {kpiTeams.map((x) => (
+            <button key={x.id} role="tab" aria-selected={team === x.id} onClick={() => setTeam(x.id)} data-testid={`tab-kpi-team-${x.id}`}
+              className={`relative rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${team === x.id ? "text-accent-foreground" : "text-secondary-foreground/75 hover:text-secondary-foreground"}`}>
+              {team === x.id && <motion.span layoutId="kpi-team-pill" className="absolute inset-0 -z-0 rounded-full bg-accent" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              <span className="relative">{x.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={team} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}
+          className="mt-4 overflow-hidden rounded-2xl border border-secondary-foreground/15">
+          <div className="hidden grid-cols-[110px_1fr_120px_170px] gap-4 bg-secondary-foreground/5 px-5 py-2 text-[11px] uppercase tracking-wider text-secondary-foreground/50 md:grid">
+            <span>KPI</span><span>Metric</span><span className="text-right">Value</span><span>Source</span>
+          </div>
+          {t.kpis.map((k) => (
+            <div key={k.code} data-testid={`row-kpi-${k.code}`}
+              className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-secondary-foreground/10 px-5 py-3 first:border-t-0 md:grid-cols-[110px_1fr_120px_170px] md:items-center md:first:border-t">
+              <span className="font-num text-xs text-primary md:text-sm">{k.code}</span>
+              <span className="font-num row-span-2 self-center text-right text-xl font-semibold text-accent md:order-3 md:row-span-1 md:text-lg">{k.value}</span>
+              <span className="text-sm text-secondary-foreground/90 md:order-2">{k.metric}</span>
+              <span className="flex items-center gap-2 text-xs text-secondary-foreground/60 md:order-4">
+                {k.source}
+                {k.resourceId && (
+                  <button onClick={() => jump(k.resourceId!)} data-testid={`button-kpi-source-${k.code}`}
+                    className="rounded-full bg-secondary-foreground/10 px-2 py-0.5 text-[11px] text-secondary-foreground/85 transition-colors hover:bg-primary hover:text-primary-foreground">
+                    {byId(k.resourceId)?.name.split(" —")[0]}
+                  </button>
+                )}
+              </span>
+            </div>
+          ))}
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -238,56 +286,86 @@ function NeedSection({ id, hl, jump }: { id: SectionId; hl: string | null; jump:
   );
 }
 
+function fmtDate(d: string) {
+  return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const r = q.recap;
+  const preview = r ? r.paragraphs.slice(0, 2) : [];
+  return (
+    <motion.article initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ delay: i * 0.06 }}
+      className={`grid gap-6 rounded-2xl border bg-card p-5 md:p-7 lg:grid-cols-[260px_1fr] ${featured ? "border-primary/60 shadow-[0_18px_40px_-28px_hsl(226_60%_18%/.6)]" : "border-border"}`}
+      data-testid={`card-quarter-${q.id}`}>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <span className={`font-display grid h-16 w-16 shrink-0 place-items-center rounded-xl text-center text-sm font-extrabold leading-tight whitespace-pre-line ${featured ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{q.quarter.replace(" ", "\n")}</span>
+          <div>
+            {featured && <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Most recent</span>}
+            <p className="font-display text-lg font-bold leading-tight">{q.deck.title}</p>
+          </div>
+        </div>
+        {q.deck.url ? (
+          <a href={q.deck.url} target="_blank" rel="noreferrer" data-testid={`link-qbr-deck-${q.id}`}
+            className="group inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary">
+            <Download className="h-4 w-4" /> Open QBR deck
+          </a>
+        ) : (
+          <ExtLink url={null} testId={`link-qbr-deck-${q.id}`}>Open</ExtLink>
+        )}
+      </div>
+      <div className="min-w-0">
+        {r ? (
+          <>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <Megaphone className="h-4 w-4 text-primary" />
+              <span className="font-semibold text-foreground">{r.from}</span>
+              <span>to all R&D</span>
+              <span className="font-num">{fmtDate(r.date)}</span>
+            </div>
+            <h3 className="font-display mt-2 text-2xl font-extrabold leading-snug md:text-3xl">{r.subject}</h3>
+            <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-foreground/85">
+              {(expanded ? r.paragraphs : preview).map((p, idx) => <p key={idx}>{p}</p>)}
+            </div>
+            <button onClick={() => setExpanded((e) => !e)} data-testid={`button-toggle-recap-${q.id}`}
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+              {expanded ? "Show less" : "Read full message"}
+              <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
+            </button>
+          </>
+        ) : (
+          <div className="flex h-full min-h-24 items-center rounded-xl border border-dashed border-foreground/25 p-5 text-sm text-muted-foreground">
+            Recap message to be added.
+          </div>
+        )}
+      </div>
+    </motion.article>
+  );
+}
+
 function Loop() {
+  const [showAll, setShowAll] = useState(false);
+  const [latest, ...older] = qbrQuarters;
   return (
     <section id="loop" className="bg-muted/60 border-y border-border">
       <div className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-primary">Same message, every desk</span>
-            <h2 className="font-display mt-2 text-3xl font-extrabold md:text-5xl">Stay in the loop</h2>
-          </div>
+        <span className="text-xs font-bold uppercase tracking-widest text-primary">Same message, every desk</span>
+        <h2 className="font-display mt-2 text-3xl font-extrabold md:text-5xl">Stay in the loop</h2>
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><FileText className="h-4 w-4 text-primary" /> Quarterly Business Review decks and the all-R&D recap that goes with each one.</p>
+        <div className="mt-8 space-y-4">
+          <QuarterCard q={latest} featured i={0} />
+          <AnimatePresence initial={false}>
+            {showAll && older.map((q, i) => <QuarterCard key={q.id} q={q} featured={false} i={i + 1} />)}
+          </AnimatePresence>
         </div>
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.6fr]">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider"><FileText className="h-4 w-4 text-primary" /> Quarterly Business Reviews</h3>
-            <div className="mt-4 space-y-3">
-              {qbrDecks.map((d, i) => (
-                <motion.div key={d.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-                  className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4" data-testid={`card-qbr-${d.id}`}>
-                  <span className={`font-display grid h-14 w-14 shrink-0 place-items-center rounded-xl text-sm font-extrabold leading-tight text-center ${i === 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{d.quarter.replace(" ", "\n")}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold">{d.quarter} deck</p>
-                    <p className="text-xs text-muted-foreground">{d.title}</p>
-                  </div>
-                  <ExtLink url={d.url} testId={`link-qbr-${d.id}`}>Open</ExtLink>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-wider">
-              <Megaphone className="h-4 w-4 text-primary" /> All-R&D messages from {leadershipName}
-              <span className="rounded-full border border-dashed border-foreground/30 px-2 py-0.5 text-[10px] normal-case tracking-normal text-muted-foreground">Sample content</span>
-            </h3>
-            <ol className="mt-4 space-y-3">
-              {messages.map((m, i) => (
-                <motion.li key={m.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-                  className="group grid grid-cols-[72px_1fr] gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary" data-testid={`card-message-${m.id}`}>
-                  <div className="font-num text-xs text-muted-foreground">
-                    <div className="text-2xl font-semibold text-foreground">{new Date(m.date + "T00:00:00").getDate()}</div>
-                    {new Date(m.date + "T00:00:00").toLocaleString("en", { month: "short", year: "numeric" })}
-                  </div>
-                  <div>
-                    <p className="font-display text-lg font-bold leading-snug">{m.title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{m.summary}</p>
-                    <div className="mt-3"><ExtLink url={m.url} testId={`link-message-${m.id}`}>Read message</ExtLink></div>
-                  </div>
-                </motion.li>
-              ))}
-            </ol>
-          </div>
-        </div>
+        {older.length > 0 && (
+          <button onClick={() => setShowAll((v) => !v)} data-testid="button-toggle-all-quarters"
+            className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:border-primary">
+            {showAll ? "Show most recent only" : `See all quarters (${qbrQuarters.length})`}
+            <ChevronDown className={`h-4 w-4 transition-transform ${showAll ? "rotate-180" : ""}`} />
+          </button>
+        )}
       </div>
     </section>
   );
@@ -300,31 +378,37 @@ function People({ jump }: { jump: (id: string) => void }) {
       <h2 className="font-display mt-2 text-3xl font-extrabold md:text-5xl">Who do I go to?</h2>
       <div className="mt-10 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          {contacts.map((c, i) => (
-            <motion.div key={c.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}
-              className="group flex flex-col gap-2 border-b border-border p-4 last:border-0 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:gap-4" data-testid={`row-contact-${c.id}`}>
-              <div className="flex-1">
-                <p className="font-semibold">{c.topic}</p>
-                <p className="text-xs text-muted-foreground">{c.detail}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                {c.name ? (
-                  <span className="flex items-center gap-2 text-sm font-semibold" data-testid={`text-contact-${c.id}`}>
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{c.name.slice(0, 2).toUpperCase()}</span>{c.name}
+          <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-lg font-bold">{jiraContactsTopic}</p>
+              <p className="text-xs text-muted-foreground">Your team's point of contact, by leadership team</p>
+            </div>
+            <button onClick={() => jump(jiraContactsResourceId)} data-testid="button-contact-jump-jira"
+              className="inline-flex w-fit items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-primary hover:text-primary-foreground">
+              Go to the Jira board <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-[1fr_1fr] gap-4 border-b border-border bg-muted/40 px-5 py-2 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span>Leadership team</span><span>Point of contact</span>
+          </div>
+          {teamContacts.map((c, i) => {
+            const slug = c.leader.toLowerCase().replace(/\s+/g, "-");
+            return (
+              <motion.div key={c.leader} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }}
+                className="grid grid-cols-[1fr_1fr] items-center gap-4 border-b border-border px-5 py-3 last:border-0 transition-colors hover:bg-muted/50" data-testid={`row-contact-${slug}`}>
+                <span className="text-sm font-medium">{c.leader}'s team</span>
+                {c.poc ? (
+                  <span className="flex items-center gap-2 text-sm font-semibold" data-testid={`text-contact-${slug}`}>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{c.poc.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>{c.poc}
                   </span>
                 ) : (
-                  <span className="flex items-center gap-2 text-sm text-muted-foreground" data-testid={`text-contact-${c.id}`}>
-                    <span className="h-8 w-8 rounded-full border border-dashed border-foreground/30" />Name to be added
+                  <span className="flex items-center gap-2 text-sm text-muted-foreground" data-testid={`text-contact-${slug}`}>
+                    <span className="h-8 w-8 shrink-0 rounded-full border border-dashed border-foreground/30" />Name to be added
                   </span>
                 )}
-                {c.resourceId && (
-                  <button onClick={() => jump(c.resourceId!)} className="rounded-full p-1.5 text-muted-foreground hover:bg-primary hover:text-primary-foreground" title="Jump to tool" data-testid={`button-contact-jump-${c.id}`}>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
         <div className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground md:p-8">
           <Handshake className="absolute -bottom-6 -right-6 h-40 w-40 opacity-15" />

@@ -30,39 +30,34 @@ export interface Section {
 }
 
 export interface Kpi {
+  code: string;
+  metric: string;
+  value: string;
+  source: string;
+  /** resource that feeds this KPI, if one is in the workspace */
+  resourceId?: string;
+}
+
+export interface KpiTeam {
   id: string;
+  name: string;
+  kpis: Kpi[];
+}
+
+export interface HeadlineKpi {
   label: string;
   value: number;
   prefix?: string;
   suffix?: string;
   decimals?: number;
-  delta: string;
-  /** resource ids that feed this KPI */
-  fedBy: string[];
+  team: string;
   contribute: string;
+  fedBy: string[];
 }
 
-export interface QbrDeck {
-  id: string;
-  quarter: string;
-  title: string;
-  url: string | null;
-}
-
-export interface Message {
-  id: string;
-  date: string;
-  title: string;
-  summary: string;
-  url: string | null;
-}
-
-export interface Contact {
-  id: string;
-  topic: string;
-  detail: string;
-  name: string | null;
-  resourceId?: string;
+export interface TeamContact {
+  leader: string;
+  poc: string | null;
 }
 
 export const sections: Section[] = [
@@ -89,7 +84,10 @@ export const resources: Resource[] = [
     useWhen: "Use this when you have a new idea, however rough, and want it captured and seen.",
     url: null,
     keywords: ["submit idea", "new idea", "suggest", "proposal", "brainstorm"],
-    nudges: [{ target: "ideation-dashboard", text: "Watch it move on the Ideation Dashboard" }],
+    nudges: [
+      { target: "ideation-dashboard", text: "Watch it move on the Ideation Dashboard" },
+      { target: "kpi-dashboard", text: "Ideas in the queue count toward the Live R&D Impact KPIs" },
+    ],
   },
   {
     id: "prototype-hub",
@@ -121,7 +119,6 @@ export const resources: Resource[] = [
     keywords: ["client", "meeting", "sharepoint", "log", "conversation", "feedback", "call"],
     nudges: [
       { target: "prdt-jira", text: "Link follow-ups to an epic on the PRDT Jira board" },
-      { target: "kpi-dashboard", text: "This feeds the Live R&D Impact KPIs" },
     ],
   },
   {
@@ -132,7 +129,7 @@ export const resources: Resource[] = [
     url: "https://msci.atlassian.net/jira/software/projects/PRDT/boards/6252",
     keywords: ["jira", "epic", "flag", "ticket", "delivery", "sprint", "blocker"],
     nudges: [
-      { target: "kpi-dashboard", text: "Epics delivered feed the Live R&D Impact KPIs" },
+      { target: "kpi-dashboard", text: "Ideas, initiatives and epics in Jira feed the Live R&D Impact KPIs" },
       { target: "client-meeting-log", text: "Reference the client meeting that started it" },
     ],
   },
@@ -144,41 +141,98 @@ export const resources: Resource[] = [
     url: KPI_DASHBOARD_URL,
     keywords: ["kpi", "metrics", "scoreboard", "impact", "revenue", "numbers", "report"],
     nudges: [
-      { target: "client-meeting-log", text: "Move the numbers: log client meetings" },
-      { target: "prdt-jira", text: "Move the numbers: close epics in Jira" },
+      { target: "ideas-board", text: "Move the numbers: log your ideas on the Ideas Board" },
+      { target: "prdt-jira", text: "Move the numbers: keep epics & flags current in Jira" },
     ],
   },
 ];
 
-// SAMPLE FIGURES — replace with live values from the KPI dashboard.
-export const kpis: Kpi[] = [
-  { id: "ideas", label: "Ideas in flight this quarter", value: 143, delta: "+18 vs Q3", fedBy: ["ideas-board", "ideation-dashboard"], contribute: "Log an idea on the Ideas Board" },
-  { id: "prototypes", label: "Prototypes shipped", value: 37, delta: "+9 vs Q3", fedBy: ["prototype-hub"], contribute: "Publish on Prototype Hub" },
-  { id: "meetings", label: "Client meetings logged", value: 412, delta: "+61 vs Q3", fedBy: ["client-meeting-log"], contribute: "Log it in the Client Meeting Log" },
-  { id: "epics", label: "Epics delivered", value: 86, delta: "+12 vs Q3", fedBy: ["prdt-jira"], contribute: "Close the epic on PRDT Jira" },
-  { id: "revenue", label: "Revenue influenced", value: 24.7, prefix: "$", suffix: "M", decimals: 1, delta: "+$3.4M vs Q3", fedBy: ["client-meeting-log", "prdt-jira"], contribute: "Link meetings to epics" },
+// From the R&D KPI Dashboard export (R&D Operational Excellence). Update values each report.
+export const KPI_REPORT_DATE = "12/16/2026";
+
+export const headlineKpis: HeadlineKpi[] = [
+  { label: "Total R&D contribution to products launched", value: 106.4, prefix: "$", suffix: "M", decimals: 1, team: "IR&D", contribute: "Link your ideas to the initiatives and launches they feed in Jira", fedBy: ["prdt-jira"] },
+  { label: "Value of ideas in the queue", value: 628.0, prefix: "$", suffix: "M", decimals: 1, team: "IR&D", contribute: "Log every idea on the Ideas Board", fedBy: ["ideas-board", "ideation-dashboard"] },
+  { label: "Replit prototypes created by R&D", value: 172, team: "AI & Strats", contribute: "Publish your prototype on Prototype Hub", fedBy: ["prototype-hub"] },
+  { label: "Hours saved using Skills", value: 56400, team: "AI & Strats", contribute: "Build and share Skills on SkillsHub", fedBy: [] },
+  { label: "Epics & flags delivery", value: 91.7, suffix: "%", decimals: 1, team: "Analytics P&G", contribute: "Keep your epics & flags current in Jira", fedBy: ["prdt-jira"] },
 ];
 
-export const qbrDecks: QbrDeck[] = [
-  { id: "q4-2026", quarter: "Q4 2026", title: "R&D Quarterly Business Review", url: null },
-  { id: "q3-2026", quarter: "Q3 2026", title: "R&D Quarterly Business Review", url: null },
+export const kpiTeams: KpiTeam[] = [
+  {
+    id: "ais", name: "AI & Strats", kpis: [
+      { code: "AI&S-1", metric: "Replit Prototypes Created by R&D", value: "172", source: "Replit", resourceId: "prototype-hub" },
+      { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on SkillsHub", value: "200", source: "SkillsHub" },
+      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog" },
+    ],
+  },
+  {
+    id: "analytics", name: "Analytics P&G", kpis: [
+      { code: "An-1", metric: "System Capabilities — % Speedup in Core Calcs", value: "78.0%", source: "Benchmarks" },
+      { code: "An-2", metric: "Modularity — # Reviews and % Using Existing Components", value: "96", source: "Committee" },
+      { code: "An-3", metric: "Distribution — Time to Market", value: "3", source: "Manual" },
+      { code: "An-4", metric: "Governance — # New Agent-First Workflows", value: "18", source: "Catalog" },
+      { code: "An-5", metric: "Quality — Errors / Restatements", value: "39", source: "QBR Data" },
+      { code: "An-6", metric: "Epics & Flags Delivery", value: "91.7%", source: "Manual", resourceId: "prdt-jira" },
+    ],
+  },
+  {
+    id: "ird", name: "IR&D", kpis: [
+      { code: "IR&D-1", metric: "$ Value of Products Launched That Originated in R&D", value: "$33.1M", source: "JIRA", resourceId: "prdt-jira" },
+      { code: "IR&D-2", metric: "$ Value of R&D-Contributed (Non-Originated) Products Launched", value: "$73.3M", source: "JIRA", resourceId: "prdt-jira" },
+      { code: "IR&D-3", metric: "$ Value of Ideas Converted to Initiative", value: "$100.2M", source: "JIRA", resourceId: "ideas-board" },
+      { code: "IR&D-4", metric: "$ Value of Ideas in the Queue (Not Yet Converted)", value: "$628.0M", source: "JIRA", resourceId: "ideas-board" },
+      { code: "IR&D-5", metric: "$ Value of R&D-Contributed (Non-Originated) Initiatives in the Product Pipeline (Not Yet Launched)", value: "$72.6M", source: "JIRA", resourceId: "prdt-jira" },
+      { code: "IR&D-6", metric: "$ Value of Total R&D Contribution to Products Launched", value: "$106.4M", source: "JIRA", resourceId: "prdt-jira" },
+      { code: "IR&D-7", metric: "% of R&D Contributed Ideas Touching Multiple Product Lines", value: "24.0%", source: "JIRA", resourceId: "ideas-board" },
+      { code: "IR&D-8", metric: "% of R&D Contributed Ideas Touching Multiple Segments", value: "57.3%", source: "JIRA", resourceId: "ideas-board" },
+      { code: "IR&D-9", metric: "% of R&D Contributed Ideas That Are AI Native", value: "26.0%", source: "JIRA", resourceId: "ideas-board" },
+    ],
+  },
+  {
+    id: "index", name: "Index P&G", kpis: [
+      { code: "IX-1", metric: "System Capabilities — F9 Templates Deployed", value: "90", source: "F9 System" },
+      { code: "IX-2", metric: "Live Production Index Launches", value: "205", source: "F9 System" },
+      { code: "IX-3", metric: "Governance — AI Workflow Automation", value: "9", source: "Catalog" },
+      { code: "IX-4", metric: "Quality — Error Rates", value: "2", source: "RRC + Salesforce" },
+    ],
+  },
+  {
+    id: "rdqa", name: "OneMSCI R&D Quality & Architecture", kpis: [
+      { code: "RDQA-1", metric: "MCP Tool Quality & Readiness", value: "37.1%", source: "Excel" },
+      { code: "RDQA-2", metric: "MCP Evaluation Adoption", value: "226", source: "Excel" },
+    ],
+  },
+  {
+    id: "sc", name: "S&C P&G", kpis: [
+      { code: "S&C-1", metric: "AI-First Data Collection", value: "54.2%", source: "AI-first collection platform" },
+      { code: "S&C-2", metric: "Ratings Automation", value: "61.8%", source: "S&C Ratings platform metrics" },
+      { code: "S&C-3", metric: "Change Attribution Tools", value: "6", source: "Salesforce + Tools" },
+      { code: "S&C-4", metric: "MCP Tool Adoption", value: "10,680", source: "MCP Logs" },
+      { code: "S&C-5", metric: "Ratings Modernization Expansion", value: "0", source: "Project Tracking" },
+    ],
+  },
 ];
 
-// SAMPLE CONTENT — replace with real all-R&D messages.
-export const messages: Message[] = [
-  { id: "m1", date: "2026-10-05", title: "Q4 kickoff: three bets, one scoreboard", summary: "Where we're focusing this quarter, why client meetings matter more than ever, and how the KPI dashboard will show our progress.", url: null },
-  { id: "m2", date: "2026-09-14", title: "What we learned from Q3", summary: "Highlights from the Q3 QBR — the prototypes that landed with clients and the handoffs we need to tighten.", url: null },
-  { id: "m3", date: "2026-08-22", title: "Log it or it didn't happen", summary: "A short ask: log every client conversation and link follow-ups to an epic so the firm sees what R&D delivers.", url: null },
-];
+// Who do I go to? — Jira (Ideas Board, Initiatives, Epics & Flags) point of contact per leadership team.
+// Set `poc` to a name to fill a placeholder. Displayed sorted by the leader's last name.
+export const jiraContactsTopic = "Jira — Ideas Board, Initiatives, Epics & Flags";
+export const jiraContactsResourceId = "prdt-jira";
 
-export const leadershipName = "Ashley";
+const lastName = (n: string) => n.trim().split(/\s+/).slice(-1)[0];
 
-export const contacts: Contact[] = [
-  { id: "ideation", topic: "Ideation & the Ideas Board", detail: "Submitting, shaping, and promoting ideas", name: null, resourceId: "ideas-board" },
-  { id: "prototyping", topic: "Prototyping & Prototype Hub", detail: "Publishing and demoing prototypes", name: null, resourceId: "prototype-hub" },
-  { id: "content", topic: "R&D Content Studio", detail: "Write-ups, one-pagers, client material", name: null, resourceId: "content-studio" },
-  { id: "meetings", topic: "Client Meeting Log", detail: "Access, fields, and what to log", name: null, resourceId: "client-meeting-log" },
-  { id: "jira", topic: "Jira, epics & flags", detail: "PRDT board setup and epic hygiene", name: null, resourceId: "prdt-jira" },
-  { id: "kpi", topic: "KPI dashboard & metrics", detail: "Definitions and data questions", name: null, resourceId: "kpi-dashboard" },
-  { id: "leadership", topic: "QBR & leadership comms", detail: "Quarterly reviews and all-R&D messages", name: "Ashley" },
-];
+export const teamContacts: TeamContact[] = ([
+  { leader: "Andy Demond", poc: "Michael Hayes" },
+  { leader: "David Zhang", poc: "Joy Zhang" },
+  { leader: "Gabriel Andraos", poc: null },
+  { leader: "Andras Bohak", poc: null },
+  { leader: "Stuart Doole", poc: null },
+  { leader: "Ralph Eissler", poc: null },
+  { leader: "Dimitris Melas", poc: null },
+  { leader: "Rozalia Miklos", poc: null },
+  { leader: "Laura Nishikawa", poc: null },
+  { leader: "Raina Oberoi", poc: null },
+  { leader: "Peter Shepard", poc: null },
+  { leader: "Gareth Shepherd", poc: null },
+  { leader: "Hitendra Varsani", poc: null },
+] as TeamContact[]).sort((a, b) => lastName(a.leader).localeCompare(lastName(b.leader)) || a.leader.localeCompare(b.leader));
