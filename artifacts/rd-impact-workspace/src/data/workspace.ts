@@ -118,6 +118,15 @@ export const resources: Resource[] = [
     nudges: [{ target: "prototype-hub", text: "Link the prototype it describes on Prototype Hub" }],
   },
   {
+    id: "agent-factory",
+    name: "Agent Factory",
+    section: "build",
+    useWhen: "Use this when you want to build an AI agent.",
+    url: "https://dp.msciapps.com/agent-factory-v2-uat/",
+    keywords: ["agent", "ai agent", "agentic", "automation", "llm", "factory", "workflow"],
+    nudges: [{ target: "prototype-hub", text: "Showcase what you built on Prototype Hub" }],
+  },
+  {
     id: "client-meeting-log",
     name: "R&D Client Meeting Log",
     section: "log",
