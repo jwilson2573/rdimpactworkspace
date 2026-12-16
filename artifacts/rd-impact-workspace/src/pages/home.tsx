@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
   ArrowUpRight, ArrowRight, Search, CornerDownLeft, Lightbulb, Hammer, NotebookPen, Gauge,
-  Link2, FileText, Megaphone, Users, Handshake, X, Command, ChevronDown, Download,
+  Link2, Sigma, ChevronRight, FileText, Megaphone, Users, Handshake, X, Command, ChevronDown, Download,
 } from "lucide-react";
 import {
-  sections, resources, headlineKpis, kpiTeams, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
+  sections, resources, impactStages, kpiTeams, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
   type Resource, type SectionId,
 } from "@/data/workspace";
 import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
@@ -129,25 +129,57 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
               </a>
             </motion.div>
           </div>
-          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-secondary-foreground/15 sm:grid-cols-2 lg:grid-cols-5">
-            {headlineKpis.map((k, i) => (
-              <motion.div key={k.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07 }}
-                className={`group flex flex-col bg-secondary p-5 transition-colors hover:bg-[hsl(226_55%_22%)] ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""}`} data-testid={`card-kpi-${i}`}>
-                <span className="text-xs font-medium uppercase tracking-wider text-secondary-foreground/60">{k.label}</span>
-                <span className="font-num mt-3 text-4xl font-semibold text-accent md:text-[2.75rem]" data-testid={`text-kpi-value-${i}`}>
-                  {k.prefix}<CountUp value={k.value} decimals={k.decimals} />{k.suffix}
-                </span>
-                <span className="font-num mt-1 text-xs text-primary">{k.team}</span>
-                <div className="mt-auto border-t border-secondary-foreground/15 pt-3 mt-5">
-                  <span className="text-[11px] uppercase tracking-wider text-secondary-foreground/50">How you contribute</span>
-                  <p className="mt-1 text-sm text-secondary-foreground/85">{k.contribute}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {k.fedBy.map((f) => (
-                      <button key={f} onClick={() => jump(f)} data-testid={`button-kpi-feeder-${i}-${f}`}
-                        className="rounded-full bg-secondary-foreground/10 px-2 py-0.5 text-[11px] text-secondary-foreground/85 transition-colors hover:bg-primary hover:text-primary-foreground">
-                        {byId(f)?.name.split(" —")[0]}
-                      </button>
+          <div className="mt-10 grid gap-4 lg:grid-cols-3">
+            {impactStages.map((st, i) => (
+              <motion.div key={st.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.1 }}
+                className="relative flex flex-col rounded-2xl border border-secondary-foreground/15 bg-secondary-foreground/[0.04] p-4 md:p-5" data-testid={`card-stage-${st.id}`}>
+                {i < impactStages.length - 1 && (
+                  <ChevronRight className="absolute -right-4 top-7 z-10 hidden h-5 w-5 text-secondary-foreground/40 lg:block" />
+                )}
+                <div className="flex items-start gap-3">
+                  <span className={`font-num grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm font-bold ${i === 2 ? "bg-accent text-accent-foreground" : i === 1 ? "bg-primary text-primary-foreground" : "bg-secondary-foreground/15 text-secondary-foreground"}`}>{st.step}</span>
+                  <div>
+                    <p className="font-display text-lg font-bold leading-tight">Stage {st.step} · {st.title}</p>
+                    <p className="text-xs text-secondary-foreground/60">{st.subtitle}</p>
+                  </div>
+                </div>
+                <div className="mt-4 rounded-xl border border-secondary-foreground/15 bg-secondary p-4 transition-colors hover:bg-[hsl(226_55%_22%)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-num text-xs text-primary">{st.headline.code}</span>
+                    {st.headline.calculated && (
+                      <span className="flex items-center gap-1 rounded-full bg-secondary-foreground/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary-foreground/70"><Sigma className="h-3 w-3" /> Calculated</span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm text-secondary-foreground/80">{st.headline.label}</p>
+                  <p className="font-num mt-2 text-4xl font-semibold text-accent md:text-5xl" data-testid={`text-stage-value-${st.id}`}>
+                    $<CountUp value={st.headline.value} decimals={st.headline.value % 1 ? 1 : 0} />M
+                  </p>
+                  {st.headline.formula && <p className="font-num mt-1 text-xs text-secondary-foreground/60">= {st.headline.formula}</p>}
+                  {st.headline.note && <p className="mt-1 text-xs text-secondary-foreground/60">{st.headline.note}</p>}
+                </div>
+                {st.parts.length > 0 && (
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    {st.parts.map((p) => (
+                      <div key={p.code} className="rounded-xl border border-secondary-foreground/10 p-3" data-testid={`card-stage-part-${p.code}`}>
+                        <span className="font-num text-[11px] text-primary">{p.code}</span>
+                        <p className="mt-1 text-xs leading-snug text-secondary-foreground/75">{p.label}</p>
+                        <p className="font-num mt-1.5 text-xl font-semibold text-secondary-foreground">${p.value.toFixed(1)}M</p>
+                      </div>
                     ))}
+                  </div>
+                )}
+                <div className="mt-auto pt-4">
+                  <div className="border-t border-secondary-foreground/15 pt-3">
+                    <span className="text-[11px] uppercase tracking-wider text-secondary-foreground/50">How you contribute</span>
+                    <p className="mt-1 text-sm text-secondary-foreground/85">{st.contribute}</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {st.fedBy.map((f) => (
+                        <button key={f} onClick={() => jump(f)} data-testid={`button-stage-feeder-${st.id}-${f}`}
+                          className="rounded-full bg-secondary-foreground/10 px-2 py-0.5 text-[11px] text-secondary-foreground/85 transition-colors hover:bg-primary hover:text-primary-foreground">
+                          {byId(f)?.name.split(" —")[0]}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </motion.div>

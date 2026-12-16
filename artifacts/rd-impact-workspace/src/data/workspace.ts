@@ -44,13 +44,20 @@ export interface KpiTeam {
   kpis: Kpi[];
 }
 
-export interface HeadlineKpi {
+export interface StageMetric {
+  code: string;
   label: string;
+  /** value in $M */
   value: number;
-  prefix?: string;
-  suffix?: string;
-  decimals?: number;
-  team: string;
+}
+
+export interface ImpactStage {
+  id: string;
+  step: number;
+  title: string;
+  subtitle: string;
+  headline: StageMetric & { calculated?: boolean; formula?: string; note?: string };
+  parts: StageMetric[];
   contribute: string;
   fedBy: string[];
 }
@@ -150,12 +157,35 @@ export const resources: Resource[] = [
 // From the R&D KPI Dashboard export (R&D Operational Excellence). Update values each report.
 export const KPI_REPORT_DATE = "12/16/2026";
 
-export const headlineKpis: HeadlineKpi[] = [
-  { label: "Total R&D contribution to products launched", value: 106.4, prefix: "$", suffix: "M", decimals: 1, team: "IR&D", contribute: "Link your ideas to the initiatives and launches they feed in Jira", fedBy: ["prdt-jira"] },
-  { label: "Value of ideas in the queue", value: 628.0, prefix: "$", suffix: "M", decimals: 1, team: "IR&D", contribute: "Log every idea on the Ideas Board", fedBy: ["ideas-board", "ideation-dashboard"] },
-  { label: "Replit prototypes created by R&D", value: 172, team: "AI & Strats", contribute: "Publish your prototype on Prototype Hub", fedBy: ["prototype-hub"] },
-  { label: "Hours saved using Skills", value: 56400, team: "AI & Strats", contribute: "Build and share Skills on SkillsHub", fedBy: [] },
-  { label: "Epics & flags delivery", value: 91.7, suffix: "%", decimals: 1, team: "Analytics P&G", contribute: "Keep your epics & flags current in Jira", fedBy: ["prdt-jira"] },
+// Top-line R&D impact funnel (IR&D KPIs). Values in $M.
+export const impactStages: ImpactStage[] = [
+  {
+    id: "ideas", step: 1, title: "Ideas", subtitle: "Early-stage product ideas owned by R&D",
+    headline: { code: "IR&D-4", label: "$ Value of Ideas in the Queue (Not Yet Converted)", value: 628, note: "133 active ideas" },
+    parts: [],
+    contribute: "Log every idea on the Ideas Board so it counts toward the queue",
+    fedBy: ["ideas-board", "ideation-dashboard"],
+  },
+  {
+    id: "pipeline", step: 2, title: "Pipeline", subtitle: "Initiatives in flight — actively being built",
+    headline: { code: "IR&D-3 + IR&D-5", label: "Initiative Pipeline Value", value: 172.8, calculated: true, formula: "$100.2M (IR&D-3) + $72.6M (IR&D-5)" },
+    parts: [
+      { code: "IR&D-5", label: "R&D-Contributed Pipeline", value: 72.6 },
+      { code: "IR&D-3", label: "R&D-Originated Pipeline", value: 100.2 },
+    ],
+    contribute: "Build and demo it on Prototype Hub, and keep your initiative and epics current in Jira",
+    fedBy: ["prototype-hub", "prdt-jira"],
+  },
+  {
+    id: "launched", step: 3, title: "Launched", subtitle: "Now live with clients",
+    headline: { code: "IR&D-6", label: "Total R&D Contribution to Launched Products", value: 106.4, calculated: true, formula: "$33.1M (IR&D-1) + $73.3M (IR&D-2)" },
+    parts: [
+      { code: "IR&D-1", label: "R&D-Originated Launched", value: 33.1 },
+      { code: "IR&D-2", label: "R&D-Contributed Launched", value: 73.3 },
+    ],
+    contribute: "Link launches back to the ideas and client meetings that started them",
+    fedBy: ["prdt-jira", "client-meeting-log"],
+  },
 ];
 
 export const kpiTeams: KpiTeam[] = [
