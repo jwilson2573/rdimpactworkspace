@@ -252,7 +252,7 @@ export const jiraContactsResourceId = "prdt-jira";
 const lastName = (n: string) => n.trim().split(/\s+/).slice(-1)[0];
 
 export const teamContacts: TeamContact[] = ([
-  { leader: "Andy Demond", poc: "Michael Hayes" },
+  { leader: "Andy Demond", poc: "Greg Recine" },
   { leader: "David Zhang", poc: "Joy Zhang" },
   { leader: "Gabriel Andraos", poc: null },
   { leader: "Andras Bohak", poc: null },
@@ -262,7 +262,7 @@ export const teamContacts: TeamContact[] = ([
   { leader: "Rozalia Miklos", poc: null },
   { leader: "Laura Nishikawa", poc: null },
   { leader: "Raina Oberoi", poc: null },
-  { leader: "Peter Shepard", poc: null },
+  { leader: "Peter Shepard", poc: "Michael Hayes" },
   { leader: "Gareth Shepherd", poc: null },
   { leader: "Hitendra Varsani", poc: null },
 ] as TeamContact[]).sort((a, b) => lastName(a.leader).localeCompare(lastName(b.leader)) || a.leader.localeCompare(b.leader));
