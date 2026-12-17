@@ -10,16 +10,15 @@ import {
 } from "@/data/workspace";
 import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
 
-const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: Gauge, save: Timer };
+const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: NotebookPen, save: Timer };
 const byId = (id: string) => resources.find((r) => r.id === id);
 const sectionOf = (id: SectionId) => sections.find((s) => s.id === id)!;
 
 const navItems = [
-  { id: "impact", label: "Impact" },
-  ...sections.map((s) => ({ id: s.id, label: s.title.split(" ")[0] })),
-  { id: "loop", label: "Stay in the loop" },
-  { id: "people", label: "Who to ask" },
+  { id: "impact", label: "R&D's Impact" },
+  { id: "resources", label: "Resources to support you" },
 ];
+const kpiResource = resources.find((r) => r.placement === "hero");
 
 function useJump() {
   const [hl, setHl] = useState<string | null>(null);
@@ -133,7 +132,7 @@ function StartRow({ jump }: { jump: (id: string) => void }) {
   );
 }
 
-function ImpactHero({ jump }: { jump: (id: string) => void }) {
+function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | null }) {
   return (
     <section id="impact" className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
@@ -145,7 +144,8 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
 
       <div className="mt-8">
         <SectionLabel>See your impact</SectionLabel>
-        <div className="card-shadow rounded-xl border border-border bg-card p-4 md:p-6">
+        <div id={kpiResource ? `res-${kpiResource.id}` : undefined} data-testid="card-kpi-dashboard"
+          className={`card-shadow rounded-xl border border-border bg-card p-4 md:p-6 ${kpiResource && hl === kpiResource.id ? "highlight-pulse" : ""}`}>
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground"><FlaskConical className="h-5 w-5" /></span>
@@ -228,6 +228,18 @@ function ImpactHero({ jump }: { jump: (id: string) => void }) {
             })}
           </div>
           <TeamKpis jump={jump} />
+          {kpiResource && kpiResource.nudges.length > 0 && (
+            <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4 md:flex-row md:flex-wrap md:items-center md:gap-x-5">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Don't forget</span>
+              {kpiResource.nudges.map((n) => (
+                <button key={n.target} onClick={() => jump(n.target)} data-testid={`button-nudge-${kpiResource.id}-${n.target}`}
+                  className="group/n inline-flex items-center gap-1.5 text-left text-sm text-foreground/85 hover:text-primary">
+                  {n.text}
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover/n:translate-x-1" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -298,7 +310,7 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
               <button key={n.target} onClick={() => jump(n.target)} data-testid={`button-nudge-${r.id}-${n.target}`}
                 className="group/n flex w-full items-center gap-2 text-left text-sm text-foreground/85 hover:text-primary">
                 <span className="flex-1">{n.text}</span>
-                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{t && sectionOf(t.section).title.split(" ")[0]}</span>
+                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{t && (t.placement === "hero" ? "Impact" : sectionOf(t.section).title.split(" ")[0])}</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover/n:translate-x-1" />
               </button>
             );
@@ -326,7 +338,7 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
 function NeedSection({ id, hl, jump }: { id: SectionId; hl: string | null; jump: (id: string) => void }) {
   const s = sectionOf(id);
   const Icon = sectionIcon[id];
-  const items = resources.filter((r) => r.section === id);
+  const items = resources.filter((r) => r.section === id && r.placement !== "hero");
   const main = items.filter((r) => !r.subsection);
   const subs = [...new Set(items.map((r) => r.subsection).filter((x): x is string => !!x))];
   return (
@@ -362,6 +374,27 @@ function NeedSection({ id, hl, jump }: { id: SectionId; hl: string | null; jump:
               </div>
             );
           })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Collaborate({ jump }: { jump: (id: string) => void }) {
+  return (
+    <section id="collaborate" className="mx-auto max-w-7xl px-4 pt-10 md:px-8 md:pt-12">
+      <div className="relative overflow-hidden rounded-xl bg-primary px-6 py-6 text-primary-foreground md:px-8" data-testid="banner-collaborate">
+        <Handshake className="absolute -bottom-10 left-[55%] h-36 w-36 opacity-10" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <div className="max-w-3xl">
+            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest"><Users className="h-4 w-4" /> Collaborate</span>
+            <p className="font-display mt-2 text-xl font-bold leading-tight md:text-2xl">Someone else might be working on your problem right now.</p>
+            <p className="mt-2 text-sm opacity-90">Before you start from scratch: scan the ideas in flight and the prototypes already built. Find a match, reach out, and build it together.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button onClick={() => jump("ideation-dashboard")} data-testid="button-collab-ideas" className="rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground transition-transform hover:-translate-y-0.5">Browse ideas in flight</button>
+            <button onClick={() => jump("prototype-hub")} data-testid="button-collab-prototypes" className="rounded-full border border-primary-foreground/50 px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5">See prototypes</button>
+          </div>
         </div>
       </div>
     </section>
@@ -458,7 +491,7 @@ function People({ jump }: { jump: (id: string) => void }) {
     <section id="people" className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">No more guessing</span>
       <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Who do I go to?</h2>
-      <div className="mt-10 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-10">
         <div className="overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -491,16 +524,6 @@ function People({ jump }: { jump: (id: string) => void }) {
               </motion.div>
             );
           })}
-        </div>
-        <div className="relative overflow-hidden rounded-xl bg-primary p-6 text-primary-foreground md:p-8">
-          <Handshake className="absolute -bottom-6 -right-6 h-40 w-40 opacity-15" />
-          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest"><Users className="h-4 w-4" /> Collaborate</span>
-          <p className="font-display mt-4 text-2xl font-bold leading-tight">Someone across the org is probably working on your problem right now.</p>
-          <p className="mt-4 text-sm opacity-90">Before you start from scratch: scan the ideas in flight and the prototypes already built. Find a match, reach out, and build it together.</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <button onClick={() => jump("ideation-dashboard")} data-testid="button-collab-ideas" className="rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground transition-transform hover:-translate-y-0.5">Browse ideas in flight</button>
-            <button onClick={() => jump("prototype-hub")} data-testid="button-collab-prototypes" className="rounded-full border border-primary-foreground/50 px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5">See prototypes</button>
-          </div>
         </div>
       </div>
     </section>
@@ -609,8 +632,12 @@ export default function Home() {
     <div className="min-h-[100dvh] bg-background">
       <Header onOpen={() => setOpen(true)} active={active} />
       <main>
-        <ImpactHero jump={jump} />
-        {sections.map((s) => <NeedSection key={s.id} id={s.id} hl={hl} jump={jump} />)}
+        <ImpactHero jump={jump} hl={hl} />
+        <Collaborate jump={jump} />
+        <div id="resources">
+          {sections.filter((s) => s.id !== "see").map((s) => <NeedSection key={s.id} id={s.id} hl={hl} jump={jump} />)}
+        </div>
+        <NeedSection id="see" hl={hl} jump={jump} />
         <Loop />
         <People jump={jump} />
       </main>

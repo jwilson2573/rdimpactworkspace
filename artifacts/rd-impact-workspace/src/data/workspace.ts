@@ -19,8 +19,10 @@ export interface Resource {
   url: string | null;
   /** optional extra links shown under the main "Open" button */
   sublinks?: { heading: string; links: { label: string; url: string }[] }[];
-  /** optional sub-group within the section, e.g. "Log my impact" */
+  /** optional sub-group within the section */
   subsection?: string;
+  /** "hero" = shown inside the top R&D impact panel instead of a section card */
+  placement?: "hero";
   keywords: string[];
   nudges: Nudge[];
 }
@@ -74,8 +76,8 @@ export interface TeamContact {
 export const sections: Section[] = [
   { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", blurb: "Get a thought out of your head and in front of people who can help it grow." },
   { id: "build", index: "02", title: "Build & showcase", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to." },
-  { id: "see", index: "03", title: "See our impact", verb: "How are we doing?", blurb: "The scoreboard, and the places you log the work that moves it." },
-  { id: "save", index: "04", title: "Save time", verb: "I want to save time", blurb: "Spend your energy on the challenging work you're here to do." },
+  { id: "save", index: "03", title: "Save time", verb: "I want to save time", blurb: "Spend your energy on the challenging work you're here to do." },
+  { id: "see", index: "04", title: "Log my impact", verb: "I want my work to count", blurb: "Two minutes of logging is what makes your work visible to the whole firm." },
 ];
 
 export const resources: Resource[] = [
@@ -166,7 +168,6 @@ export const resources: Resource[] = [
     id: "client-meeting-log",
     name: "R&D Client Meeting Log",
     section: "see",
-    subsection: "Log my impact",
     useWhen: "Use this when you've just met a client and want the conversation to count.",
     url: "https://onemsci.sharepoint.com/sites/RDDocuments/Lists/RD%20Client%20Meeting%20Log/AllItems.aspx",
     keywords: ["client", "meeting", "sharepoint", "log", "conversation", "feedback", "call"],
@@ -178,7 +179,6 @@ export const resources: Resource[] = [
     id: "prdt-jira",
     name: "PRDT Jira board — epics & flags",
     section: "see",
-    subsection: "Log my impact",
     useWhen: "Use this when you deliver an epic, raise a flag, or need to show what shipped.",
     url: "https://msci.atlassian.net/jira/software/projects/PRDT/boards/6252",
     keywords: ["jira", "epic", "flag", "ticket", "delivery", "sprint", "blocker"],
@@ -191,7 +191,6 @@ export const resources: Resource[] = [
     id: "rd-quarterly-flags",
     name: "R&D Quarterly Flags",
     section: "see",
-    subsection: "Log my impact",
     useWhen: "Use this to see and update your team's flags. Flags are set on a quarterly basis for each R&D team.",
     url: "https://msci.atlassian.net/jira/core/projects/RDPIP/list?jql=project%20%3D%20RDPIP%20ORDER%20BY%20cf%5B10019%5D%20ASC",
     keywords: ["flags", "quarterly", "rdpip", "jira", "team goals", "quarter"],
@@ -203,6 +202,7 @@ export const resources: Resource[] = [
     section: "see",
     useWhen: "Use this when you want the full picture of how R&D is moving the firm, by team and quarter.",
     url: KPI_DASHBOARD_URL,
+    placement: "hero",
     keywords: ["kpi", "metrics", "scoreboard", "impact", "revenue", "numbers", "report"],
     nudges: [
       { target: "ideas-board", text: "Move the numbers: log your ideas on the Ideas Board" },
@@ -342,11 +342,11 @@ export const teamContacts: TeamContact[] = ([
   { leader: "Andras Bohak", poc: null },
   { leader: "Stuart Doole", poc: null },
   { leader: "Ralph Eissler", poc: null },
-  { leader: "Dimitris Melas", poc: null },
+  { leader: "Dimitris Melas", poc: "Saurabh Katiyar" },
   { leader: "Rozalia Miklos", poc: null },
   { leader: "Laura Nishikawa", poc: null },
   { leader: "Raina Oberoi", poc: null },
   { leader: "Peter Shepard", poc: "Michael Hayes" },
   { leader: "Gareth Shepherd", poc: null },
-  { leader: "Hitendra Varsani", poc: null },
+  { leader: "Hitendra Varsani", poc: "Ashish Lodh" },
 ] as TeamContact[]).sort((a, b) => lastName(a.leader).localeCompare(lastName(b.leader)) || a.leader.localeCompare(b.leader));
