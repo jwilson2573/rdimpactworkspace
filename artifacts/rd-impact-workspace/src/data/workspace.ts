@@ -93,7 +93,7 @@ export const resources: Resource[] = [
     name: "Ideas Board",
     section: "spark",
     useWhen: "Use this when you have a new idea, however rough, and want it captured and seen.",
-    url: null,
+    url: "https://msci.atlassian.net/jira/software/projects/PRDT/boards/6252?filter=&groupBy=custom",
     keywords: ["submit idea", "new idea", "suggest", "proposal", "brainstorm"],
     nudges: [
       { target: "ideation-dashboard", text: "Watch it move on the Ideation Dashboard" },
@@ -145,7 +145,7 @@ export const resources: Resource[] = [
     section: "build",
     useWhen: "Use this when your idea is ready to become an initiative.",
     url: null,
-    keywords: ["initiative", "idea to initiative", "playbook", "process", "launch", "launches", "roadmap", "in-market", "segments", "launch viewer"],
+    keywords: ["initiative", "idea to initiative", "playbook", "process", "launch", "launches", "roadmap", "in-market", "segments", "launch viewer", "delivery", "in flight", "product lines", "solution groups"],
     nudges: [],
     sublinks: [
       {
@@ -153,7 +153,11 @@ export const resources: Resource[] = [
         links: [{ label: "Product Innovation Operating Playbook", url: "https://onemsci.sharepoint.com/:w:/r/sites/OneMSCIProductLifecycle/_layouts/15/Doc.aspx?sourcedoc=%7B19263C30-DDCB-4648-9C80-582642BE6254%7D&file=Product%20Innovation%20Operating%20Playbook.docx&action=default&mobileredirect=true&share=cQowPCYZy91IRpyAWCZCvmJUEgUDOIu35NjaO_-W_85ak5Fpxg" }],
       },
       {
-        heading: "See what we're launching, and what's resonating in-market across segments",
+        heading: "See what initiatives are in-flight across product lines, segments, and solution groups",
+        links: [{ label: "Delivery Management System", url: "https://msci-delivery.replit.app/" }],
+      },
+      {
+        heading: "Go straight to launches",
         links: [{ label: "Launch Viewer", url: "https://msci-delivery.replit.app/?roadmapTbc=0&range=year#launch-viewer" }],
       },
     ],
