@@ -306,6 +306,19 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
         </div>
       )}
       <div className="mt-5 pt-1"><ExtLink url={r.url} testId={`link-resource-${r.id}`}>Open {r.name.split(" —")[0]}</ExtLink></div>
+      {r.sublinks && (
+        <div className="mt-4 border-t border-border pt-3">
+          <p className="text-xs font-medium text-muted-foreground">{r.sublinks.heading}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {r.sublinks.links.map((l) => (
+              <a key={l.label} href={l.url} target="_blank" rel="noreferrer" data-testid={`link-sub-${r.id}-${l.label.toLowerCase().replace(/\s+/g, "-")}`}
+                className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-primary hover:text-primary">
+                {l.label} <ArrowUpRight className="h-3 w-3" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </motion.article>
   );
 }

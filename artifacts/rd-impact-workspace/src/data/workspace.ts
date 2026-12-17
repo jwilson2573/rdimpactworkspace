@@ -17,6 +17,8 @@ export interface Resource {
   section: SectionId;
   useWhen: string;
   url: string | null;
+  /** optional extra links shown under the main "Open" button */
+  sublinks?: { heading: string; links: { label: string; url: string }[] };
   /** optional sub-group within the section, e.g. "Log my impact" */
   subsection?: string;
   keywords: string[];
@@ -72,7 +74,7 @@ export interface TeamContact {
 export const sections: Section[] = [
   { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", blurb: "Get a thought out of your head and in front of people who can help it grow." },
   { id: "build", index: "02", title: "Build & showcase", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to." },
-  { id: "see", index: "03", title: "See our impact", verb: "How are we doing?", blurb: "The scoreboard, and the two places you log the work that moves it." },
+  { id: "see", index: "03", title: "See our impact", verb: "How are we doing?", blurb: "The scoreboard, and the places you log the work that moves it." },
   { id: "save", index: "04", title: "Save time", verb: "I want to save time", blurb: "Harness skills to save time where you can, so that your energy is spent on the challenging work you're really here to do." },
 ];
 
@@ -116,6 +118,15 @@ export const resources: Resource[] = [
     section: "build",
     useWhen: "Use this to grow and manage our pipeline of new research content and thought leadership, including drafting, editing and working through committee reviews.",
     url: "https://msci-rnd-content-studio.replit.app/",
+    sublinks: {
+      heading: "Jump straight to a product-line specific content pipeline",
+      links: [
+        { label: "Private Assets", url: "https://msci.atlassian.net/jira/core/projects/PA/board?filter=&groupBy=none" },
+        { label: "Equity Index", url: "https://msci.atlassian.net/jira/core/projects/EQIDXRCP/board?filter=&groupBy=none" },
+        { label: "FMR", url: "https://msci.atlassian.net/jira/core/projects/FMR/board?filter=&groupBy=none" },
+        { label: "SCEB", url: "https://msci.atlassian.net/jira/core/projects/SCP/board?filter=&groupBy=none" },
+      ],
+    },
     keywords: ["write", "paper", "content", "research", "thought leadership", "committee", "review", "publish", "article"],
     nudges: [],
   },
@@ -152,6 +163,16 @@ export const resources: Resource[] = [
       { target: "kpi-dashboard", text: "Ideas, initiatives and epics in Jira feed the Live R&D Impact KPIs" },
       { target: "client-meeting-log", text: "Reference the client meeting that started it" },
     ],
+  },
+  {
+    id: "rd-quarterly-flags",
+    name: "R&D Quarterly Flags",
+    section: "see",
+    subsection: "Log my impact",
+    useWhen: "Use this to see and update your team's flags. Flags are set on a quarterly basis for each R&D team.",
+    url: "https://msci.atlassian.net/jira/core/projects/RDPIP/list?jql=project%20%3D%20RDPIP%20ORDER%20BY%20cf%5B10019%5D%20ASC",
+    keywords: ["flags", "quarterly", "rdpip", "jira", "team goals", "quarter"],
+    nudges: [],
   },
   {
     id: "kpi-dashboard",
