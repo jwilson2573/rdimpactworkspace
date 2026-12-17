@@ -18,7 +18,7 @@ export interface Resource {
   useWhen: string;
   url: string | null;
   /** optional extra links shown under the main "Open" button */
-  sublinks?: { heading: string; links: { label: string; url: string }[] };
+  sublinks?: { heading: string; links: { label: string; url: string }[] }[];
   /** optional sub-group within the section, e.g. "Log my impact" */
   subsection?: string;
   keywords: string[];
@@ -75,7 +75,7 @@ export const sections: Section[] = [
   { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", blurb: "Get a thought out of your head and in front of people who can help it grow." },
   { id: "build", index: "02", title: "Build & showcase", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to." },
   { id: "see", index: "03", title: "See our impact", verb: "How are we doing?", blurb: "The scoreboard, and the places you log the work that moves it." },
-  { id: "save", index: "04", title: "Save time", verb: "I want to save time", blurb: "Harness skills to save time where you can, so that your energy is spent on the challenging work you're really here to do." },
+  { id: "save", index: "04", title: "Save time", verb: "I want to save time", blurb: "Spend your energy on the challenging work you're here to do." },
 ];
 
 export const resources: Resource[] = [
@@ -83,9 +83,9 @@ export const resources: Resource[] = [
     id: "ideation-dashboard",
     name: "Ideation Dashboard",
     section: "spark",
-    useWhen: "Use this when you want to see which ideas are in flight this quarter and where yours stands.",
+    useWhen: "Use this when you want to see which ideas are in flight this quarter and where yours stands. It also surfaces areas of client demand, so you can understand them better and bring them into your ideation process.",
     url: "https://ideation-dashboard.replit.app/?tab=in-flight&period=quarter%3A2026-Q4",
-    keywords: ["ideas", "pipeline", "in flight", "quarter", "status", "innovation"],
+    keywords: ["ideas", "pipeline", "in flight", "quarter", "status", "innovation", "client demand", "demand"],
     nudges: [{ target: "ideas-board", text: "Log any new idea on the Ideas Board" }],
   },
   {
@@ -118,7 +118,7 @@ export const resources: Resource[] = [
     section: "build",
     useWhen: "Use this to grow and manage our pipeline of new research content and thought leadership, including drafting, editing and working through committee reviews.",
     url: "https://msci-rnd-content-studio.replit.app/",
-    sublinks: {
+    sublinks: [{
       heading: "Jump straight to a product-line specific content pipeline",
       links: [
         { label: "Private Assets", url: "https://msci.atlassian.net/jira/core/projects/PA/board?filter=&groupBy=none" },
@@ -126,7 +126,7 @@ export const resources: Resource[] = [
         { label: "FMR", url: "https://msci.atlassian.net/jira/core/projects/FMR/board?filter=&groupBy=none" },
         { label: "SCEB", url: "https://msci.atlassian.net/jira/core/projects/SCP/board?filter=&groupBy=none" },
       ],
-    },
+    }],
     keywords: ["write", "paper", "content", "research", "thought leadership", "committee", "review", "publish", "article"],
     nudges: [],
   },
@@ -138,6 +138,25 @@ export const resources: Resource[] = [
     url: "https://dp.msciapps.com/agent-factory-v2-uat/",
     keywords: ["agent", "ai agent", "agentic", "automation", "llm", "factory", "workflow"],
     nudges: [{ target: "prototype-hub", text: "Showcase what you built on Prototype Hub" }],
+  },
+  {
+    id: "idea-to-initiative",
+    name: "Move from Idea to Initiative",
+    section: "build",
+    useWhen: "Use this when your idea is ready to become an initiative.",
+    url: null,
+    keywords: ["initiative", "idea to initiative", "playbook", "process", "launch", "launches", "roadmap", "in-market", "segments", "launch viewer"],
+    nudges: [],
+    sublinks: [
+      {
+        heading: "Understand how the idea to initiative process works",
+        links: [{ label: "Product Innovation Operating Playbook", url: "https://onemsci.sharepoint.com/:w:/r/sites/OneMSCIProductLifecycle/_layouts/15/Doc.aspx?sourcedoc=%7B19263C30-DDCB-4648-9C80-582642BE6254%7D&file=Product%20Innovation%20Operating%20Playbook.docx&action=default&mobileredirect=true&share=cQowPCYZy91IRpyAWCZCvmJUEgUDOIu35NjaO_-W_85ak5Fpxg" }],
+      },
+      {
+        heading: "See what we're launching, and what's resonating in-market across segments",
+        links: [{ label: "Launch Viewer", url: "https://msci-delivery.replit.app/?roadmapTbc=0&range=year#launch-viewer" }],
+      },
+    ],
   },
   {
     id: "client-meeting-log",
@@ -193,6 +212,24 @@ export const resources: Resource[] = [
     useWhen: "Use this to find skills and plugins built by MSCI teams that take repetitive work off your plate.",
     url: "https://onemsci.sharepoint.com/sites/SkillsHub",
     keywords: ["skills", "plugins", "save time", "automation", "hours saved", "skillshub"],
+    nudges: [],
+  },
+  {
+    id: "knowledge-hub",
+    name: "R&D Knowledge Hub",
+    section: "save",
+    useWhen: "Use this to search for insight into what teams are building and talking about behind the scenes.",
+    url: "https://msci.atlassian.net/wiki/spaces/RDH/overview",
+    keywords: ["knowledge", "confluence", "wiki", "search", "teams", "what teams are building", "rdh"],
+    nudges: [],
+  },
+  {
+    id: "msci-insider",
+    name: "MSCI Insider",
+    section: "save",
+    useWhen: "Use this to get to MSCI information quickly.",
+    url: "https://insider.nv.dev.index.msciapps.com/",
+    keywords: ["insider", "msci insider", "search", "information"],
     nudges: [],
   },
 ];

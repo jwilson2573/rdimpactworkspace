@@ -286,7 +286,7 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
       className={`group flex flex-col rounded-xl border border-border bg-card p-5 transition-all card-shadow hover:border-primary/40 md:p-6 ${hl === r.id ? "highlight-pulse" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-lg font-bold">{r.name}</h3>
-        {r.url ? <span className="h-2 w-2 mt-2.5 rounded-full bg-[hsl(150_60%_40%)]" title="Live link" /> : <span className="h-2 w-2 mt-2.5 rounded-full bg-muted-foreground/40" title="Link to be added" />}
+        {r.url || r.sublinks ? <span className="h-2 w-2 mt-2.5 rounded-full bg-[hsl(150_60%_40%)]" title="Live link" /> : <span className="h-2 w-2 mt-2.5 rounded-full bg-muted-foreground/40" title="Link to be added" />}
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{r.useWhen}</p>
       {r.nudges.length > 0 && (
@@ -305,12 +305,12 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
           })}
         </div>
       )}
-      <div className="mt-5 pt-1"><ExtLink url={r.url} testId={`link-resource-${r.id}`}>Open {r.name.split(" —")[0]}</ExtLink></div>
-      {r.sublinks && (
-        <div className="mt-4 border-t border-border pt-3">
-          <p className="text-xs font-medium text-muted-foreground">{r.sublinks.heading}</p>
+      {(r.url || !r.sublinks) && <div className="mt-5 pt-1"><ExtLink url={r.url} testId={`link-resource-${r.id}`}>Open {r.name.split(" —")[0]}</ExtLink></div>}
+      {r.sublinks?.map((g, gi) => (
+        <div key={g.heading} className={`border-t border-border pt-3 ${gi === 0 && !r.url ? "mt-5" : "mt-4"}`}>
+          <p className="text-xs font-medium text-muted-foreground">{g.heading}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {r.sublinks.links.map((l) => (
+            {g.links.map((l) => (
               <a key={l.label} href={l.url} target="_blank" rel="noreferrer" data-testid={`link-sub-${r.id}-${l.label.toLowerCase().replace(/\s+/g, "-")}`}
                 className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-foreground/80 transition-colors hover:border-primary hover:text-primary">
                 {l.label} <ArrowUpRight className="h-3 w-3" />
@@ -318,7 +318,7 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
             ))}
           </div>
         </div>
-      )}
+      ))}
     </motion.article>
   );
 }
