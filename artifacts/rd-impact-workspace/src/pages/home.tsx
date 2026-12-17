@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
-  ArrowUpRight, ArrowRight, Search, CornerDownLeft, Lightbulb, Hammer, NotebookPen, Gauge,
+  ArrowUpRight, ArrowRight, Search, CornerDownLeft, Lightbulb, Hammer, NotebookPen, Gauge, Timer,
   Link2, Sigma, ChevronRight, Globe, FlaskConical, CalendarDays, FileText, Megaphone, Users, Handshake, X, Command, ChevronDown, Download,
 } from "lucide-react";
 import {
@@ -10,7 +10,7 @@ import {
 } from "@/data/workspace";
 import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
 
-const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, log: NotebookPen, see: Gauge };
+const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: Gauge, save: Timer };
 const byId = (id: string) => resources.find((r) => r.id === id);
 const sectionOf = (id: SectionId) => sections.find((s) => s.id === id)!;
 
@@ -314,6 +314,8 @@ function NeedSection({ id, hl, jump }: { id: SectionId; hl: string | null; jump:
   const s = sectionOf(id);
   const Icon = sectionIcon[id];
   const items = resources.filter((r) => r.section === id);
+  const main = items.filter((r) => !r.subsection);
+  const subs = [...new Set(items.map((r) => r.subsection).filter((x): x is string => !!x))];
   return (
     <section id={id} className={`mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16 ${hl === id ? "" : ""}`}>
       <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
@@ -327,8 +329,26 @@ function NeedSection({ id, hl, jump }: { id: SectionId; hl: string | null; jump:
           <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">{s.title}</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.blurb}</p>
         </motion.div>
-        <div className={`grid gap-4 ${items.length > 1 ? "md:grid-cols-2" : ""}`}>
-          {items.map((r, i) => <ResourceCard key={r.id} r={r} hl={hl} jump={jump} i={i} />)}
+        <div className="space-y-8">
+          <div className={`grid gap-4 ${main.length > 1 ? "md:grid-cols-2" : ""}`}>
+            {main.map((r, i) => <ResourceCard key={r.id} r={r} hl={hl} jump={jump} i={i} />)}
+          </div>
+          {subs.map((name) => {
+            const group = items.filter((r) => r.subsection === name);
+            return (
+              <div key={name} id={`sub-${name.toLowerCase().replace(/\s+/g, "-")}`} data-testid={`subsection-${name.toLowerCase().replace(/\s+/g, "-")}`}>
+                <div className="mb-3 flex items-center gap-2">
+                  <NotebookPen className="h-4 w-4 text-primary" />
+                  <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">{name}</h3>
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+                <p className="mb-4 text-sm text-muted-foreground">Two minutes of logging is what makes your work visible to the whole firm.</p>
+                <div className={`grid gap-4 ${group.length > 1 ? "md:grid-cols-2" : ""}`}>
+                  {group.map((r, i) => <ResourceCard key={r.id} r={r} hl={hl} jump={jump} i={i} />)}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -3,7 +3,7 @@
 
 export const KPI_DASHBOARD_URL = "https://rndkpidashboard.replit.app/";
 
-export type SectionId = "spark" | "build" | "log" | "see";
+export type SectionId = "spark" | "build" | "see" | "save";
 
 export interface Nudge {
   /** id of the related resource */
@@ -17,6 +17,8 @@ export interface Resource {
   section: SectionId;
   useWhen: string;
   url: string | null;
+  /** optional sub-group within the section, e.g. "Log my impact" */
+  subsection?: string;
   keywords: string[];
   nudges: Nudge[];
 }
@@ -70,8 +72,8 @@ export interface TeamContact {
 export const sections: Section[] = [
   { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", blurb: "Get a thought out of your head and in front of people who can help it grow." },
   { id: "build", index: "02", title: "Build & showcase", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to." },
-  { id: "log", index: "03", title: "Log my impact", verb: "I did something that counts", blurb: "Two minutes of logging is what makes your work visible to the whole firm." },
-  { id: "see", index: "04", title: "See our impact", verb: "How are we doing?", blurb: "The scoreboard. Everything above rolls up here." },
+  { id: "see", index: "03", title: "See our impact", verb: "How are we doing?", blurb: "The scoreboard, and the two places you log the work that moves it." },
+  { id: "save", index: "04", title: "Save time", verb: "I want to save time", blurb: "Harness skills to save time where you can, so that your energy is spent on the challenging work you're really here to do." },
 ];
 
 export const resources: Resource[] = [
@@ -105,17 +107,17 @@ export const resources: Resource[] = [
     keywords: ["prototype", "demo", "app", "showcase", "poc", "proof of concept"],
     nudges: [
       { target: "client-meeting-log", text: "Log the client meeting where you demoed it" },
-      { target: "content-studio", text: "Package it with a write-up in Content Studio" },
+      { target: "content-studio", text: "Package it with thought leadership or research via Content Studio." },
     ],
   },
   {
     id: "content-studio",
     name: "R&D Content Studio",
     section: "build",
-    useWhen: "Use this when you need to write up research, draft a one-pager, or prep client-ready material.",
+    useWhen: "Use this to grow and manage our pipeline of new research content and thought leadership, including drafting, editing and working through committee reviews.",
     url: "https://msci-rnd-content-studio.replit.app/",
-    keywords: ["write", "paper", "content", "slides", "one-pager", "publish", "article"],
-    nudges: [{ target: "prototype-hub", text: "Link the prototype it describes on Prototype Hub" }],
+    keywords: ["write", "paper", "content", "research", "thought leadership", "committee", "review", "publish", "article"],
+    nudges: [],
   },
   {
     id: "agent-factory",
@@ -129,7 +131,8 @@ export const resources: Resource[] = [
   {
     id: "client-meeting-log",
     name: "R&D Client Meeting Log",
-    section: "log",
+    section: "see",
+    subsection: "Log my impact",
     useWhen: "Use this when you've just met a client and want the conversation to count.",
     url: "https://onemsci.sharepoint.com/sites/RDDocuments/Lists/RD%20Client%20Meeting%20Log/AllItems.aspx",
     keywords: ["client", "meeting", "sharepoint", "log", "conversation", "feedback", "call"],
@@ -140,7 +143,8 @@ export const resources: Resource[] = [
   {
     id: "prdt-jira",
     name: "PRDT Jira board — epics & flags",
-    section: "log",
+    section: "see",
+    subsection: "Log my impact",
     useWhen: "Use this when you deliver an epic, raise a flag, or need to show what shipped.",
     url: "https://msci.atlassian.net/jira/software/projects/PRDT/boards/6252",
     keywords: ["jira", "epic", "flag", "ticket", "delivery", "sprint", "blocker"],
@@ -160,6 +164,15 @@ export const resources: Resource[] = [
       { target: "ideas-board", text: "Move the numbers: log your ideas on the Ideas Board" },
       { target: "prdt-jira", text: "Move the numbers: keep epics & flags current in Jira" },
     ],
+  },
+  {
+    id: "skills-hub",
+    name: "Skills Hub",
+    section: "save",
+    useWhen: "Use this to find skills and plugins built by MSCI teams that take repetitive work off your plate.",
+    url: "https://onemsci.sharepoint.com/sites/SkillsHub",
+    keywords: ["skills", "plugins", "save time", "automation", "hours saved", "skillshub"],
+    nudges: [],
   },
 ];
 
@@ -201,7 +214,7 @@ export const kpiTeams: KpiTeam[] = [
   {
     id: "ais", name: "AI & Strats", kpis: [
       { code: "AI&S-1", metric: "Replit Prototypes Created by R&D", value: "172", source: "Replit", resourceId: "prototype-hub" },
-      { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on SkillsHub", value: "200", source: "SkillsHub" },
+      { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on SkillsHub", value: "200", source: "SkillsHub", resourceId: "skills-hub" },
       { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog" },
     ],
   },
