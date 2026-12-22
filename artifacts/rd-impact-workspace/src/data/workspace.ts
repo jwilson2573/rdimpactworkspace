@@ -368,7 +368,7 @@ export const kpiFootnotes: Record<string, string> = {
 
 /** How each team's KPIs are sourced, keyed by team id. */
 export const kpiTeamNotes: Record<string, string> = {
-  ird: "IR&D: Jira PRDT, recalculated every hour; Initiatives count only if they aren't cancelled and have Commercial Potential filled in.",
+  ird: "IR&D KPIs: Jira PRDT, recalculated every hour; Initiatives count only if they aren't cancelled and have Commercial Potential filled in.",
   ais: "AI & Strats: quarterly upload; latest is Q3 2026, uploaded Oct 29, 2026.",
 };
 

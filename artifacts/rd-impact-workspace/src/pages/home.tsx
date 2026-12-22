@@ -154,7 +154,7 @@ function Footnote({ code, prefix }: { code: string; prefix?: boolean }) {
 const headlineCodes = (code: string) => code.split("+").map((c) => c.trim());
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{children}</p>;
+  return <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">{children}</p>;
 }
 
 const stageTone = [
@@ -278,31 +278,36 @@ function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | nul
             })}
           </div>
           <TeamKpis jump={jump} />
-          {kpiResource && kpiResource.nudges.length > 0 && (
-            <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4 md:flex-row md:flex-wrap md:items-center md:gap-x-5">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Don't forget</span>
-              {kpiResource.nudges.map((n) => (
-                <button key={n.target} onClick={() => jump(n.target)} data-testid={`button-nudge-${kpiResource.id}-${n.target}`}
-                  className="group/n inline-flex items-center gap-1.5 text-left text-sm text-foreground/85 hover:text-primary">
-                  {n.text}
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover/n:translate-x-1" />
-                </button>
-              ))}
-            </div>
-          )}
+          <KpiNudges jump={jump} />
         </div>
       </div>
     </section>
   );
 }
 
-function TeamKpis({ jump }: { jump: (id: string) => void }) {
+function KpiNudges({ jump }: { jump: (id: string) => void }) {
+  if (!kpiResource || kpiResource.nudges.length === 0) return null;
+  return (
+    <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4 md:flex-row md:flex-wrap md:items-center md:gap-x-5">
+      <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Don't forget</span>
+      {kpiResource.nudges.map((n) => (
+        <button key={n.target} onClick={() => jump(n.target)}
+          className="group/n inline-flex items-center gap-1.5 text-left text-sm text-foreground/85 hover:text-primary">
+          {n.text}
+          <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover/n:translate-x-1" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TeamKpis({ jump, bare }: { jump: (id: string) => void; bare?: boolean }) {
   const [team, setTeam] = useState(kpiTeams[0].id);
   const t = kpiTeams.find((x) => x.id === team)!;
   return (
-    <div className="mt-6 border-t border-border pt-5">
+    <div className={bare ? "" : "mt-6 border-t border-border pt-5"}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">All KPIs by team</span>
+        <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">All KPIs by team</span>
         <div className="flex flex-wrap gap-0.5 rounded-md border border-border p-0.5" role="tablist">
           {kpiTeams.map((x) => (
             <button key={x.id} role="tab" aria-selected={team === x.id} onClick={() => setTeam(x.id)} data-testid={`tab-kpi-team-${x.id}`}
@@ -525,7 +530,7 @@ function Loop() {
   return (
     <section id="loop" className="bg-muted/60 border-y border-border">
       <div className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Same message, every desk</span>
+        <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Same message, every desk</span>
         <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Stay in the loop</h2>
         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><FileText className="h-4 w-4 text-primary" /> Quarterly Business Review decks and the all-R&D recap that goes with each one.</p>
         <div className="mt-8 space-y-4">
@@ -549,7 +554,7 @@ function Loop() {
 function People({ jump }: { jump: (id: string) => void }) {
   return (
     <section id="people" className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">No more guessing</span>
+      <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">No more guessing</span>
       <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Who do I go to?</h2>
       <div className="mt-10">
         <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -679,12 +684,9 @@ function Overview({ jump }: { jump: (id: string) => void }) {
 
         <div className="mt-8">
           <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
-              {kpiTeamNotes.ird && <p className="mt-1 text-xs text-muted-foreground">{kpiTeamNotes.ird}</p>}
-            </div>
+            <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
             <button onClick={() => jump("impact")} data-testid="button-overview-impact"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+              className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
               See all KPIs <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -709,6 +711,11 @@ function Overview({ jump }: { jump: (id: string) => void }) {
                 </button>
               );
             })}
+          </div>
+          {kpiTeamNotes.ird && <p className="mt-2 text-xs text-muted-foreground" data-testid="text-overview-ird-note">{kpiTeamNotes.ird}</p>}
+          <div className="card-shadow mt-5 rounded-xl border border-border bg-card p-4 md:p-6" data-testid="card-overview-team-kpis">
+            <TeamKpis jump={jump} bare />
+            <KpiNudges jump={jump} />
           </div>
         </div>
       </section>
