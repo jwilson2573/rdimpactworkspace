@@ -8,7 +8,7 @@ import {
   sections, resources, kpiFootnotes, kpiTeamNotes, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
   type Resource, type SectionId,
 } from "@/data/workspace";
-import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
+import { qbrQuarters, qbrYear, type QbrQuarter, type RecapBlock } from "@/data/qbr";
 import { LiveKpisProvider, useLiveKpis } from "@/lib/liveKpis";
 
 const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: NotebookPen, save: Timer, strategy: Compass };
@@ -494,10 +494,21 @@ function fmtDate(d: string) {
   return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
+function RecapBlockView({ b }: { b: RecapBlock }) {
+  if (typeof b === "string") return <p>{b}</p>;
+  if ("heading" in b) return <p className="pt-1 font-display text-base font-bold text-foreground">{b.heading}</p>;
+  const List = b.ordered ? "ol" : "ul";
+  return (
+    <List className={`space-y-2 pl-5 ${b.ordered ? "list-decimal" : "list-disc"} marker:text-primary`}>
+      {b.items.map((it, i) => <li key={i} className="pl-1">{it}</li>)}
+    </List>
+  );
+}
+
 function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: number }) {
   const [expanded, setExpanded] = useState(false);
   const r = q.recap;
-  const preview = r ? r.paragraphs.slice(0, 2) : [];
+  const preview = r ? r.paragraphs.filter((b) => typeof b === "string").slice(0, 2) : [];
   return (
     <motion.article initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ delay: i * 0.06 }}
       className={`grid gap-6 rounded-xl border bg-card p-5 md:p-7 lg:grid-cols-[260px_1fr] ${featured ? "border-primary/60 shadow-[0_18px_40px_-28px_hsl(226_60%_18%/.6)]" : "border-border"}`}
@@ -518,6 +529,12 @@ function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: 
         ) : (
           <ExtLink url={null} testId={`link-qbr-deck-${q.id}`}>Open</ExtLink>
         )}
+        {q.extraFiles?.map((f, k) => (
+          <a key={f.url} href={f.url} target="_blank" rel="noreferrer" data-testid={`link-qbr-extra-${q.id}-${k}`}
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:border-primary">
+            <Download className="h-4 w-4 text-primary" /> {f.title}
+          </a>
+        ))}
       </div>
       <div className="min-w-0">
         {r ? (
@@ -530,7 +547,7 @@ function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: 
             </div>
             <h3 className="font-display mt-2 text-xl font-bold leading-snug md:text-2xl">{r.subject}</h3>
             <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-foreground/85">
-              {(expanded ? r.paragraphs : preview).map((p, idx) => <p key={idx}>{p}</p>)}
+              {(expanded ? r.paragraphs : preview).map((b, idx) => <RecapBlockView key={idx} b={b} />)}
             </div>
             <button onClick={() => setExpanded((e) => !e)} data-testid={`button-toggle-recap-${q.id}`}
               className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
@@ -549,26 +566,38 @@ function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: 
 }
 
 function Loop() {
-  const [showAll, setShowAll] = useState(false);
   const [latest, ...older] = qbrQuarters;
+  const years = Array.from(new Set(older.map(qbrYear)));
+  const [year, setYear] = useState(years[0] ?? "");
+  const shown = older.filter((q) => qbrYear(q) === year);
   return (
     <section id="loop" className="bg-muted/60 border-y border-border">
       <div className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
         <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Same message, every desk</span>
         <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Stay in the loop</h2>
         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><FileText className="h-4 w-4 text-primary" /> Quarterly Business Review decks and the all-R&D recap that goes with each one.</p>
-        <div className="mt-8 space-y-4">
+        <div className="mt-8">
           <QuarterCard q={latest} featured i={0} />
-          <AnimatePresence initial={false}>
-            {showAll && older.map((q, i) => <QuarterCard key={q.id} q={q} featured={false} i={i + 1} />)}
-          </AnimatePresence>
         </div>
-        {older.length > 0 && (
-          <button onClick={() => setShowAll((v) => !v)} data-testid="button-toggle-all-quarters"
-            className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:border-primary">
-            {showAll ? "Show most recent only" : `See all quarters (${qbrQuarters.length})`}
-            <ChevronDown className={`h-4 w-4 transition-transform ${showAll ? "rotate-180" : ""}`} />
-          </button>
+        {years.length > 0 && (
+          <div className="mt-12">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-display text-lg font-bold">Earlier quarters, by year</p>
+              <div className="inline-flex w-fit rounded-full border border-border bg-card p-1" role="tablist" aria-label="QBR year">
+                {years.map((y) => (
+                  <button key={y} role="tab" aria-selected={y === year} onClick={() => setYear(y)} data-testid={`button-qbr-year-${y}`}
+                    className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${y === year ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    {y} <span className={`ml-1 text-xs font-medium ${y === year ? "text-primary-foreground/80" : "text-muted-foreground/70"}`}>{older.filter((q) => qbrYear(q) === y).length}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 space-y-4">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {shown.map((q, i) => <QuarterCard key={q.id} q={q} featured={false} i={i} />)}
+              </AnimatePresence>
+            </div>
+          </div>
         )}
       </div>
     </section>
@@ -756,7 +785,7 @@ function Overview({ jump }: { jump: (id: string) => void }) {
             className="card-shadow group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 md:p-6">
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Megaphone className="h-4 w-4 text-primary" /> Stay in the loop · {latest.quarter}</span>
             <span className="mt-2 text-lg font-bold">{latest.recap?.subject ?? latest.deck.title}</span>
-            {latest.recap && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{latest.recap.paragraphs[0]}</span>}
+            {latest.recap && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{latest.recap.paragraphs.find((b): b is string => typeof b === "string")}</span>}
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Read the recap and open the QBR deck <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
           </button>
           <button onClick={() => jump("people")} data-testid="button-overview-people"
