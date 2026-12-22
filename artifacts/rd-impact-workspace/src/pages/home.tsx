@@ -5,7 +5,7 @@ import {
   Link2, Sigma, ChevronRight, Globe, FlaskConical, CalendarDays, FileText, Megaphone, Users, Handshake, Compass, X, Command, ChevronDown, Download,
 } from "lucide-react";
 import {
-  sections, resources, impactStages, kpiTeams, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
+  sections, resources, impactStages, kpiTeams, kpiFootnotes, kpiTeamNotes, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
   type Resource, type SectionId,
 } from "@/data/workspace";
 import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
@@ -141,6 +141,18 @@ function Header({ onOpen, active, setTab }: { onOpen: () => void; active: TabId;
   );
 }
 
+/** small explanatory line under a KPI value, keyed by KPI code */
+function Footnote({ code, prefix }: { code: string; prefix?: boolean }) {
+  const text = kpiFootnotes[code];
+  if (!text) return null;
+  return (
+    <p className="mt-1 text-xs leading-snug text-muted-foreground" data-testid={`text-footnote-${code}`}>
+      {prefix && <span className="font-semibold">{code}: </span>}{text}
+    </p>
+  );
+}
+const headlineCodes = (code: string) => code.split("+").map((c) => c.trim());
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{children}</p>;
 }
@@ -187,6 +199,7 @@ function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | nul
               <div>
                 <h2 className="text-xl font-bold tracking-tight md:text-2xl">R&D impact · idea → launch</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">Many of these numbers come straight from the tools you use. Log the work, and it shows up here.</p>
+                {kpiTeamNotes.ird && <p className="mt-1 text-xs text-muted-foreground" data-testid="text-ird-source-note">{kpiTeamNotes.ird}</p>}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 md:justify-end">
@@ -229,6 +242,7 @@ function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | nul
                     </p>
                     {st.headline.formula && <p className={`mt-1 text-xs font-medium ${tone.value}`}>= {st.headline.formula}</p>}
                     {st.headline.note && <p className="mt-1 text-xs text-muted-foreground">{st.headline.note}</p>}
+                    {headlineCodes(st.headline.code).length === 1 && <Footnote code={st.headline.code} />}
                   </div>
                   {st.parts.length > 0 && (
                     <div className="mt-2.5 grid grid-cols-2 gap-2.5">
@@ -240,6 +254,7 @@ function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | nul
                           </div>
                           <p className="mt-1 text-xs leading-snug text-muted-foreground">{p.label}</p>
                           <p className="font-num mt-1 text-xl font-bold">${p.value.toFixed(1)}M</p>
+                          <Footnote code={p.code} />
                         </div>
                       ))}
                     </div>
@@ -297,6 +312,7 @@ function TeamKpis({ jump }: { jump: (id: string) => void }) {
           ))}
         </div>
       </div>
+      {kpiTeamNotes[team] && <p className="mt-2 text-xs text-muted-foreground" data-testid={`text-team-note-${team}`}>{kpiTeamNotes[team]}</p>}
       <AnimatePresence mode="wait">
         <motion.div key={team} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}
           className="mt-3 overflow-hidden rounded-lg border border-border">
@@ -308,7 +324,10 @@ function TeamKpis({ jump }: { jump: (id: string) => void }) {
               className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-border px-4 py-2.5 first:border-t-0 transition-colors hover:bg-muted/40 md:grid-cols-[110px_1fr_120px_190px] md:items-center md:first:border-t">
               <span className="text-xs font-semibold text-primary md:text-sm">{k.code}</span>
               <span className="font-num row-span-2 self-center text-right text-lg font-bold md:order-3 md:row-span-1 md:text-base">{k.value}</span>
-              <span className="text-sm text-foreground/90 md:order-2">{k.metric}</span>
+              <span className="text-sm text-foreground/90 md:order-2">
+                {k.metric}
+                <Footnote code={k.code} />
+              </span>
               <span className="flex items-center gap-2 text-xs text-muted-foreground md:order-4">
                 {k.source}
                 {k.resourceId && (
@@ -659,8 +678,11 @@ function Overview({ jump }: { jump: (id: string) => void }) {
         <div className="mt-6"><StartRow jump={jump} /></div>
 
         <div className="mt-8">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
+              {kpiTeamNotes.ird && <p className="mt-1 text-xs text-muted-foreground">{kpiTeamNotes.ird}</p>}
+            </div>
             <button onClick={() => jump("impact")} data-testid="button-overview-impact"
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
               See all KPIs <ArrowRight className="h-3.5 w-3.5" />
@@ -681,6 +703,9 @@ function Overview({ jump }: { jump: (id: string) => void }) {
                     $<CountUp value={st.headline.value} decimals={st.headline.value % 1 ? 1 : 0} />M
                   </span>
                   <span className="mt-0.5 text-xs text-muted-foreground">{st.headline.label}</span>
+                  {st.headline.formula && <span className={`mt-1 text-xs font-medium ${tone.value}`}>= {st.headline.formula}</span>}
+                  {st.headline.note && <span className="mt-1 text-xs text-muted-foreground">{st.headline.note}</span>}
+                  {headlineCodes(st.headline.code).map((c, _i, all) => <Footnote key={c} code={c} prefix={all.length > 1} />)}
                 </button>
               );
             })}

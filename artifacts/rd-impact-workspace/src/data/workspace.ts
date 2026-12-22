@@ -348,6 +348,30 @@ export const impactStages: ImpactStage[] = [
   },
 ];
 
+// Footnotes explaining how each KPI is calculated and what date range it covers.
+// Shown under the value on the Overview, the idea → launch panel and the KPIs-by-team table.
+const ird789 = "The share of all Initiatives that count (any stage, not cancelled, Commercial Potential filled in) that touch more than one product line, serve more than one client segment, or are tagged AI-native; there is no date window, as of today.";
+export const kpiFootnotes: Record<string, string> = {
+  "IR&D-1": "All launched R&D-originated Initiatives (those with the converted-from-idea label), whatever year they launched; current data covers launches from Jul 30, 2024 (Q3 2024) to Dec 17, 2026.",
+  "IR&D-2": "All launched R&D-contributed Initiatives (no converted-from-idea label), whatever year they launched; current data covers launches from Q3 2024 to Dec 17, 2026.",
+  "IR&D-6": "IR&D-1 + IR&D-2: every launched Initiative from Q3 2024 to Dec 17, 2026 (87 initiatives, $127.31M).",
+  "IR&D-3": "A snapshot of R&D-originated Initiatives that are not yet launched (target launch dates Oct 2026 – Mar 2028, some with no date), as of today.",
+  "IR&D-5": "A snapshot of R&D-contributed Initiatives that are not yet launched (same date range as IR&D-3), as of today.",
+  "IR&D-4": "A snapshot of Ideas currently in an active review status (131 Ideas, created Nov 13, 2025 – Dec 21, 2026), valued at the Commercial Potential midpoint, as of today.",
+  "IR&D-7": ird789,
+  "IR&D-8": ird789,
+  "IR&D-9": ird789,
+  "AI&S-1": "Running total of Replit prototypes created by R&D through Q3 2026 (172); not Q3 activity alone.",
+  "AI&S-2": "Running total of MSCI Skills and Plugins on SkillsHub through Q3 2026 (200; baseline 25 on Apr 24, 2026).",
+  "AI&S-3": "Running total of hours saved by MSCI-owned Skills through Q3 2026 (56,400; baseline 13,750 on Apr 24, 2026).",
+};
+
+/** How each team's KPIs are sourced, keyed by team id. */
+export const kpiTeamNotes: Record<string, string> = {
+  ird: "IR&D: Jira PRDT, recalculated every hour; Initiatives count only if they aren't cancelled and have Commercial Potential filled in.",
+  ais: "AI & Strats: quarterly upload; latest is Q3 2026, uploaded Oct 29, 2026.",
+};
+
 export const kpiTeams: KpiTeam[] = [
   {
     id: "ais", name: "AI & Strats", kpis: [
