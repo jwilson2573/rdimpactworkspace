@@ -75,7 +75,7 @@ export interface TeamContact {
 
 export const sections: Section[] = [
   { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", blurb: "Get a thought out of your head and in front of people who can help it grow." },
-  { id: "build", index: "02", title: "Build & showcase", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to." },
+  { id: "build", index: "02", title: "Build & showcase, using AI", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to, with AI tools that help you build faster." },
   { id: "save", index: "03", title: "Save time", verb: "I want to save time", blurb: "Spend your energy on the challenging work you're here to do." },
   { id: "see", index: "04", title: "Log my impact", verb: "I want my work to count", blurb: "Two minutes of logging is what makes your work visible to the whole firm." },
 ];

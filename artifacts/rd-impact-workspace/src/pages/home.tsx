@@ -14,24 +14,66 @@ const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, bui
 const byId = (id: string) => resources.find((r) => r.id === id);
 const sectionOf = (id: SectionId) => sections.find((s) => s.id === id)!;
 
-const navItems = [
+type TabId = "overview" | "impact" | "resources" | "loop" | "people";
+const navItems: { id: TabId; label: string }[] = [
+  { id: "overview", label: "Overview" },
   { id: "impact", label: "R&D's Impact" },
   { id: "resources", label: "Resources to support you" },
+  { id: "loop", label: "Stay in the loop" },
+  { id: "people", label: "Who to ask" },
 ];
+const isTab = (h: string): h is TabId => navItems.some((n) => n.id === h);
+/** which tab a jump target (resource id, section id or tab id) lives on */
+function tabFor(id: string): TabId {
+  if (isTab(id)) return id;
+  if (sections.some((s) => s.id === id)) return "resources";
+  const r = resources.find((x) => x.id === id);
+  if (r) return r.placement === "hero" ? "impact" : "resources";
+  return "overview";
+}
 const kpiResource = resources.find((r) => r.placement === "hero");
 
-function useJump() {
+function readHash(): TabId {
+  const h = window.location.hash.replace("#", "");
+  return isTab(h) ? h : "overview";
+}
+
+function useTabs() {
+  const [tab, setTabState] = useState<TabId>(readHash);
+  useEffect(() => {
+    const onHash = () => setTabState(readHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const setTab = useCallback((t: TabId) => {
+    setTabState(t);
+    if (window.location.hash !== `#${t}`) history.pushState(null, "", `#${t}`);
+  }, []);
+  return { tab, setTab };
+}
+
+function useJump(tab: TabId, setTab: (t: TabId) => void) {
   const [hl, setHl] = useState<string | null>(null);
   const t = useRef<number | undefined>(undefined);
   const jump = useCallback((id: string) => {
-    const el = document.getElementById(`res-${id}`) ?? document.getElementById(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    setHl(null);
-    window.clearTimeout(t.current);
-    requestAnimationFrame(() => setHl(id));
-    t.current = window.setTimeout(() => setHl(null), 3600);
-  }, []);
+    const target = tabFor(id);
+    if (isTab(id)) {
+      setTab(target);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const go = () => {
+      const el = document.getElementById(`res-${id}`) ?? document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setHl(null);
+      window.clearTimeout(t.current);
+      requestAnimationFrame(() => setHl(id));
+      t.current = window.setTimeout(() => setHl(null), 3600);
+    };
+    if (target !== tab) { setTab(target); window.setTimeout(go, 80); }
+    else go();
+  }, [tab, setTab]);
   return { hl, jump };
 }
 
@@ -70,18 +112,19 @@ function ExtLink({ url, children, className, testId }: { url: string | null; chi
   );
 }
 
-function Header({ onOpen, active }: { onOpen: () => void; active: string }) {
+function Header({ onOpen, active, setTab }: { onOpen: () => void; active: TabId; setTab: (t: TabId) => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 md:px-8">
-        <a href="#impact" className="flex shrink-0 items-center gap-2.5" data-testid="link-home">
+        <a href="#overview" onClick={(e) => { e.preventDefault(); setTab("overview"); window.scrollTo({ top: 0 }); }} className="flex shrink-0 items-center gap-2.5" data-testid="link-home">
           <span className="flex items-center gap-1 text-[15px] font-bold tracking-tight text-foreground">MSCI <Globe className="h-3.5 w-3.5 text-primary" /></span>
           <span className="hidden h-5 w-px bg-border sm:block" />
           <span className="hidden text-sm font-semibold text-foreground sm:block">R&D Impact Workspace</span>
         </a>
         <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex">
           {navItems.map((n) => (
-            <a key={n.id} href={`#${n.id}`} data-testid={`nav-${n.id}`}
+            <a key={n.id} href={`#${n.id}`} data-testid={`nav-${n.id}`} aria-current={active === n.id ? "page" : undefined}
+              onClick={(e) => { e.preventDefault(); setTab(n.id); window.scrollTo({ top: 0 }); }}
               className={`rounded-md border px-2.5 py-1 text-[13px] font-medium transition-colors ${active === n.id ? "border-primary/30 bg-secondary text-secondary-foreground" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
               {n.label}
             </a>
@@ -135,15 +178,8 @@ function StartRow({ jump }: { jump: (id: string) => void }) {
 function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | null }) {
   return (
     <section id="impact" className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">R&D Impact Workspace</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Find the right tool, log the work, and see how R&D is moving the firm.</p>
-      </motion.div>
-
-      <div className="mt-6"><StartRow jump={jump} /></div>
-
-      <div className="mt-8">
-        <SectionLabel>See your impact</SectionLabel>
+      <div>
+        <SectionLabel>R&D's impact</SectionLabel>
         <div id={kpiResource ? `res-${kpiResource.id}` : undefined} data-testid="card-kpi-dashboard"
           className={`card-shadow rounded-xl border border-border bg-card p-4 md:p-6 ${kpiResource && hl === kpiResource.id ? "highlight-pulse" : ""}`}>
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -605,10 +641,89 @@ function Finder({ open, onClose, jump }: { open: boolean; onClose: () => void; j
   );
 }
 
+function Overview({ jump }: { jump: (id: string) => void }) {
+  const latest = qbrQuarters[0];
+  const named = teamContacts.filter((c) => c.poc).length;
+  return (
+    <>
+      <section id="overview" className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">R&D Impact Workspace</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Find the right tool, log the work, and see how R&D is moving the firm.</p>
+        </motion.div>
+        <div className="mt-6"><StartRow jump={jump} /></div>
+
+        <div className="mt-8">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
+            <button onClick={() => jump("impact")} data-testid="button-overview-impact"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+              See all KPIs <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {impactStages.map((st, i) => {
+              const tone = stageTone[i] ?? stageTone[0];
+              return (
+                <button key={st.id} onClick={() => jump("impact")} data-testid={`button-overview-stage-${st.id}`}
+                  className={`card-shadow group flex flex-col rounded-xl border p-4 text-left transition-colors hover:border-primary/50 ${tone.col}`}>
+                  <span className="flex items-center gap-2">
+                    <span className={`grid h-6 w-6 place-items-center rounded-md text-[11px] font-bold ${tone.badge}`}>{st.step}</span>
+                    <span className="text-sm font-semibold">{st.title}</span>
+                    <span className="text-xs text-muted-foreground">· {st.subtitle}</span>
+                  </span>
+                  <span className={`font-num mt-3 text-3xl font-bold ${tone.value}`}>
+                    $<CountUp value={st.headline.value} decimals={st.headline.value % 1 ? 1 : 0} />M
+                  </span>
+                  <span className="mt-0.5 text-xs text-muted-foreground">{st.headline.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <Collaborate jump={jump} />
+
+      <section className="mx-auto max-w-7xl px-4 pt-8 pb-14 md:px-8">
+        <div className="grid gap-4 md:grid-cols-2">
+          <button onClick={() => jump("loop")} data-testid="button-overview-loop"
+            className="card-shadow group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 md:p-6">
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Megaphone className="h-4 w-4 text-primary" /> Stay in the loop · {latest.quarter}</span>
+            <span className="mt-2 text-lg font-bold">{latest.recap?.subject ?? latest.deck.title}</span>
+            {latest.recap && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{latest.recap.paragraphs[0]}</span>}
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Read the recap and open the QBR deck <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+          </button>
+          <button onClick={() => jump("people")} data-testid="button-overview-people"
+            className="card-shadow group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 md:p-6">
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Users className="h-4 w-4 text-primary" /> Who to ask</span>
+            <span className="mt-2 text-lg font-bold">{jiraContactsTopic}</span>
+            <span className="mt-1 text-sm text-muted-foreground">Find your team's point of contact. {named} of {teamContacts.length} leadership teams have a named contact.</span>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Find your contact <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ResourcesTab({ hl, jump }: { hl: string | null; jump: (id: string) => void }) {
+  return (
+    <div id="resources">
+      <div className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Resources to support you</h1>
+        <p className="mt-1 text-sm text-muted-foreground">The tools to spark ideas, build with AI, save time, and log your impact.</p>
+        <div className="mt-6"><StartRow jump={jump} /></div>
+      </div>
+      {sections.map((s) => <NeedSection key={s.id} id={s.id} hl={hl} jump={jump} />)}
+    </div>
+  );
+}
+
 export default function Home() {
-  const { hl, jump } = useJump();
+  const { tab, setTab } = useTabs();
+  const { hl, jump } = useJump(tab, setTab);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("impact");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -619,27 +734,15 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => entries.forEach((en) => en.isIntersecting && setActive(en.target.id)),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    navItems.forEach((n) => { const el = document.getElementById(n.id); if (el) obs.observe(el); });
-    return () => obs.disconnect();
-  }, []);
-
   return (
     <div className="min-h-[100dvh] bg-background">
-      <Header onOpen={() => setOpen(true)} active={active} />
-      <main>
-        <ImpactHero jump={jump} hl={hl} />
-        <Collaborate jump={jump} />
-        <div id="resources">
-          {sections.filter((s) => s.id !== "see").map((s) => <NeedSection key={s.id} id={s.id} hl={hl} jump={jump} />)}
-        </div>
-        <NeedSection id="see" hl={hl} jump={jump} />
-        <Loop />
-        <People jump={jump} />
+      <Header onOpen={() => setOpen(true)} active={tab} setTab={setTab} />
+      <main key={tab} data-testid={`tab-panel-${tab}`}>
+        {tab === "overview" && <Overview jump={jump} />}
+        {tab === "impact" && <div className="pb-14"><ImpactHero jump={jump} hl={hl} /></div>}
+        {tab === "resources" && <ResourcesTab hl={hl} jump={jump} />}
+        {tab === "loop" && <Loop />}
+        {tab === "people" && <People jump={jump} />}
       </main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
