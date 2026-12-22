@@ -1,4 +1,4 @@
-// R&D Impact Workspace — single source of truth for all content.
+// R&D Impact Hub — single source of truth for all content.
 // Edit links, names and KPI values here. Set `url: null` to show "Link to be added".
 
 export const KPI_DASHBOARD_URL = "https://rndkpidashboard.replit.app/";

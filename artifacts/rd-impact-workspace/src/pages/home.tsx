@@ -119,7 +119,7 @@ function Header({ onOpen, active, setTab }: { onOpen: () => void; active: TabId;
         <a href="#overview" onClick={(e) => { e.preventDefault(); setTab("overview"); window.scrollTo({ top: 0 }); }} className="flex shrink-0 items-center gap-2.5" data-testid="link-home">
           <span className="flex items-center gap-1 text-[15px] font-bold tracking-tight text-foreground">MSCI <Globe className="h-3.5 w-3.5 text-primary" /></span>
           <span className="hidden h-5 w-px bg-border sm:block" />
-          <span className="hidden text-sm font-semibold text-foreground sm:block">R&D Impact Workspace</span>
+          <span className="hidden text-sm font-semibold text-foreground sm:block">R&D Impact Hub</span>
         </a>
         <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex">
           {navItems.map((n) => (
@@ -653,7 +653,7 @@ function Overview({ jump }: { jump: (id: string) => void }) {
     <>
       <section id="overview" className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">R&D Impact Workspace</h1>
+          <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">R&D Impact Hub</h1>
           <p className="mt-1 text-sm text-muted-foreground">Find the right tool, log the work, and see how R&D is moving the firm.</p>
         </motion.div>
         <div className="mt-6"><StartRow jump={jump} /></div>
@@ -751,7 +751,14 @@ export default function Home() {
       </main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
-          <span className="font-display font-bold text-foreground">R&D Impact Workspace</span>
+          <span className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
+            <span className="font-display font-bold text-foreground">R&D Impact Hub</span>
+            <span className="hidden h-4 w-px bg-border md:block" />
+            <span data-testid="text-footer-feedback">
+              Share your feedback and ideas on what else we need to include here with{" "}
+              <a href="mailto:julia.wilson@msci.com" className="font-medium text-primary hover:underline" data-testid="link-footer-feedback">julia.wilson@msci.com</a>.
+            </span>
+          </span>
           <span>Forgot a tool? Press <kbd className="font-num rounded bg-muted px-1.5 py-0.5 text-xs">⌘K</kbd> or <kbd className="font-num rounded bg-muted px-1.5 py-0.5 text-xs">/</kbd> anywhere.</span>
         </div>
       </footer>

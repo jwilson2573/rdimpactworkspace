@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "R&D Impact Workspace"
+title = "R&D Impact Hub"
 description = "A one-stop internal portal for 500+ R&D researchers globally: a live R&D impact KPI banner, resources and tools organized by researcher needs (ideation, prototyping, showing impact), cross-tool reminders, leadership updates (QBR decks, all-R&D messages), and a who-to-ask directory."
 version = "1.0.0"
 id = "artifacts/rd-impact-workspace"
