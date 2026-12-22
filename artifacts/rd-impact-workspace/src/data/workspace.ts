@@ -82,7 +82,7 @@ export const sections: Section[] = [
   { id: "build", index: "02", title: "Build & showcase, using AI", verb: "I'm building something", tagline: "Build working prototypes to bring your ideas to life", blurb: "Turn the idea into something people can click, read, and react to, with AI tools that help you build faster." },
   { id: "save", index: "03", title: "Save time, using AI", verb: "I want to save time", tagline: "Save time by deploying and learning new AI-based skills", blurb: "Spend your energy on the challenging work you're here to do." },
   { id: "see", index: "04", title: "Log my impact", verb: "I want my work to count", tagline: "Log your impact so it's part of our R&D KPIs", blurb: "Two minutes of logging is what makes your work visible to the whole firm." },
-  { id: "strategy", index: "05", title: "See how we fit in", verb: "I want to understand how we fit into the larger strategy", tagline: "See how we fit in so you can showcase what you've built", blurb: "Understand the larger strategy, and find the right place to showcase what you've built." },
+  { id: "strategy", index: "05", title: "See how we fit in", verb: "How do we fit into the larger strategy?", tagline: "See how we fit in so you can showcase what you've built", blurb: "Understand the larger strategy, and find the right place to showcase what you've built." },
 ]
 
 export const resources: Resource[] = [
