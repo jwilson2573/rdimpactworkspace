@@ -8,6 +8,7 @@ import {
   sections, resources, kpiFootnotes, kpiTeamNotes, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
   type Resource, type SectionId,
 } from "@/data/workspace";
+import { townHalls, type TownHall } from "@/data/townHall";
 import { qbrQuarters, qbrYear, type QbrQuarter, type RecapBlock } from "@/data/qbr";
 import { LiveKpisProvider, useLiveKpis } from "@/lib/liveKpis";
 
@@ -517,7 +518,7 @@ function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: 
         <div className="flex items-center gap-3">
           <span className={`font-display grid h-16 w-16 shrink-0 place-items-center rounded-xl text-center text-sm font-bold leading-tight whitespace-pre-line ${featured ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{q.quarter.replace(" ", "\n")}</span>
           <div>
-            {featured && <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Most recent</span>}
+            {featured && <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Most recent QBR</span>}
             <p className="font-display text-lg font-bold leading-tight">{q.deck.title}</p>
           </div>
         </div>
@@ -565,6 +566,56 @@ function QuarterCard({ q, featured, i }: { q: QbrQuarter; featured: boolean; i: 
   );
 }
 
+function TownHallCard({ t }: { t: TownHall }) {
+  const [expanded, setExpanded] = useState(false);
+  const d = new Date(t.date + "T00:00:00");
+  const summary = t.sections[0];
+  const takeaways = t.sections[1];
+  const Points = ({ pts }: { pts: TownHall["sections"][number]["points"] }) => (
+    <ul className="space-y-2.5 pl-5 list-disc marker:text-primary">
+      {pts.map((pt, i) => <li key={i} className="pl-1"><span className="font-semibold text-foreground">{pt.lead}</span> {pt.text}</li>)}
+    </ul>
+  );
+  return (
+    <article className="grid gap-6 rounded-xl border border-primary/60 bg-card p-5 shadow-[0_18px_40px_-28px_hsl(226_60%_18%/.6)] md:p-7 lg:grid-cols-[260px_1fr]" data-testid={`card-townhall-${t.id}`}>
+      <div className="flex items-start gap-3">
+        <span className="font-display grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-primary text-center text-sm font-bold leading-tight text-primary-foreground whitespace-pre-line">
+          {d.toLocaleDateString("en-US", { month: "short" })}{"\n"}{d.getDate()}
+        </span>
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Town Hall</span>
+          <p className="font-display text-lg font-bold leading-tight">{t.title}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground font-num">{fmtDate(t.date)}</p>
+        </div>
+      </div>
+      <div className="min-w-0 text-[15px] leading-relaxed text-foreground/85">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Users className="h-4 w-4 text-primary" /> Executive summary & takeaways
+        </div>
+        {takeaways && (
+          <>
+            <h3 className="font-display mt-2 text-xl font-bold leading-snug text-foreground md:text-2xl">{takeaways.heading}</h3>
+            <div className="mt-3"><Points pts={takeaways.points} /></div>
+          </>
+        )}
+        {summary && expanded && (
+          <>
+            <h3 className="font-display mt-6 text-lg font-bold text-foreground">{summary.heading}</h3>
+            <div className="mt-3"><Points pts={summary.points} /></div>
+          </>
+        )}
+        {summary && (
+          <button onClick={() => setExpanded((e) => !e)} data-testid={`button-toggle-townhall-${t.id}`}
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+            {expanded ? "Show less" : "Read what Henry said"}
+            <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function Loop() {
   const [latest, ...older] = qbrQuarters;
   const years = Array.from(new Set(older.map(qbrYear)));
@@ -575,8 +626,9 @@ function Loop() {
       <div className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
         <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Same message, every desk</span>
         <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Stay in the loop</h2>
-        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><FileText className="h-4 w-4 text-primary" /> Quarterly Business Review decks and the all-R&D recap that goes with each one.</p>
-        <div className="mt-8">
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><FileText className="h-4 w-4 text-primary" /> Town Hall takeaways, Quarterly Business Review decks, and the all-R&D recap that goes with each one.</p>
+        <div className="mt-8 space-y-4">
+          {townHalls.map((t) => <TownHallCard key={t.id} t={t} />)}
           <QuarterCard q={latest} featured i={0} />
         </div>
         {years.length > 0 && (
