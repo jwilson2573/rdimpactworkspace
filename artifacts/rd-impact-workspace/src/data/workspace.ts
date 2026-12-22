@@ -3,7 +3,7 @@
 
 export const KPI_DASHBOARD_URL = "https://rndkpidashboard.replit.app/";
 
-export type SectionId = "spark" | "build" | "see" | "save";
+export type SectionId = "spark" | "build" | "see" | "save" | "strategy";
 
 export interface Nudge {
   /** id of the related resource */
@@ -23,6 +23,8 @@ export interface Resource {
   subsection?: string;
   /** "hero" = shown inside the top R&D impact panel instead of a section card */
   placement?: "hero";
+  /** id of the matching card in another section, shown as "Also listed in …" */
+  alsoListed?: string;
   keywords: string[];
   nudges: Nudge[];
 }
@@ -32,6 +34,8 @@ export interface Section {
   index: string;
   title: string;
   verb: string;
+  /** line under the quote on the "Start from what you need to do" buttons */
+  tagline: string;
   blurb: string;
 }
 
@@ -74,11 +78,12 @@ export interface TeamContact {
 }
 
 export const sections: Section[] = [
-  { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", blurb: "Get a thought out of your head and in front of people who can help it grow." },
-  { id: "build", index: "02", title: "Build & showcase, using AI", verb: "I'm building something", blurb: "Turn the idea into something people can click, read, and react to, with AI tools that help you build faster." },
-  { id: "save", index: "03", title: "Save time", verb: "I want to save time", blurb: "Spend your energy on the challenging work you're here to do." },
-  { id: "see", index: "04", title: "Log my impact", verb: "I want my work to count", blurb: "Two minutes of logging is what makes your work visible to the whole firm." },
-];
+  { id: "spark", index: "01", title: "Spark & shape ideas", verb: "I have an idea", tagline: "Spark & shape ideas", blurb: "Get a thought out of your head and in front of people who can help it grow." },
+  { id: "build", index: "02", title: "Build & showcase, using AI", verb: "I'm building something", tagline: "Build working prototypes to bring your ideas to life", blurb: "Turn the idea into something people can click, read, and react to, with AI tools that help you build faster." },
+  { id: "save", index: "03", title: "Save time, using AI", verb: "I want to save time", tagline: "Save time by deploying and learning new AI-based skills", blurb: "Spend your energy on the challenging work you're here to do." },
+  { id: "see", index: "04", title: "Log my impact", verb: "I want my work to count", tagline: "Log my impact so it's part of our R&D KPIs", blurb: "Two minutes of logging is what makes your work visible to the whole firm." },
+  { id: "strategy", index: "05", title: "See how we fit in", verb: "I want to understand how we fit into the larger strategy", tagline: "See how we fit in so you can showcase what you've built", blurb: "Understand the larger strategy, and find the right place to showcase what you've built." },
+]
 
 export const resources: Resource[] = [
   {
@@ -147,6 +152,7 @@ export const resources: Resource[] = [
     section: "build",
     useWhen: "Use this when your idea is ready to become an initiative.",
     url: null,
+    alsoListed: "delivery-dashboard",
     keywords: ["initiative", "idea to initiative", "playbook", "process", "launch", "launches", "roadmap", "in-market", "segments", "launch viewer", "delivery", "in flight", "product lines", "solution groups"],
     nudges: [],
     sublinks: [
@@ -189,11 +195,20 @@ export const resources: Resource[] = [
   },
   {
     id: "rd-quarterly-flags",
-    name: "R&D Quarterly Flags",
+    name: "R&D Quarterly Priorities",
     section: "see",
     useWhen: "Use this to see and update your team's flags. Flags are set on a quarterly basis for each R&D team.",
-    url: "https://msci.atlassian.net/jira/core/projects/RDPIP/list?jql=project%20%3D%20RDPIP%20ORDER%20BY%20cf%5B10019%5D%20ASC",
-    keywords: ["flags", "quarterly", "rdpip", "jira", "team goals", "quarter"],
+    url: "https://msci.atlassian.net/jira/core/projects/RDPIP/list",
+    keywords: ["flags", "quarterly", "priorities", "rdpip", "jira", "team goals", "quarter"],
+    nudges: [],
+  },
+  {
+    id: "qbr-app",
+    name: "QBR App",
+    section: "see",
+    useWhen: "Use this to get your team's work into the R&D Quarterly Business Review.",
+    url: "https://rand-d-qbr-workspace.replit.app/",
+    keywords: ["qbr", "quarterly business review", "quarter", "review", "report"],
     nudges: [],
   },
   {
@@ -234,6 +249,67 @@ export const resources: Resource[] = [
     useWhen: "Use this to get to MSCI information quickly.",
     url: "https://insider.nv.dev.index.msciapps.com/",
     keywords: ["insider", "msci insider", "search", "information"],
+    nudges: [],
+  },
+  {
+    id: "skills-catalog",
+    name: "Skills Catalog",
+    section: "save",
+    useWhen: "Use this to browse the full list of skills shared by MSCI teams and find one that fits your work.",
+    url: "https://onemsci.sharepoint.com/sites/SkillsHub/Lists/Skills%20Catalog/AllItems.aspx",
+    keywords: ["skills", "catalog", "catalogue", "list", "plugins", "ai skills"],
+    nudges: [],
+  },
+  {
+    id: "ideas-board-triage-skill",
+    name: "R&D Ideas Board Triage Skill",
+    section: "save",
+    useWhen: "Use this skill to triage new ideas on the R&D Ideas Board.",
+    url: "https://onemsci-my.sharepoint.com/personal/julia_wilson_msci_com/Documents/Apps/Microsoft%20Teams%20Mailhook/Microsoft%20Teams%20Chat%20Files/EmailMessages_12_2026/rndideasboardtriage_1373287994.zip",
+    keywords: ["triage", "ideas board", "skill", "ai", "download"],
+    nudges: [{ target: "ideas-board", text: "Triaged ideas live on the Ideas Board" }],
+  },
+  {
+    id: "ideation-plugin",
+    name: "Ideation Plugin",
+    section: "save",
+    useWhen: "Use this plugin to move an idea through the R&D ideation pipeline with AI.",
+    url: "https://onemsci.sharepoint.com/sites/SkillsHub/Shared%20Documents/MSCI%20Plugins/rnd-ideation-pipeline.zip",
+    keywords: ["ideation", "plugin", "pipeline", "ai", "demo", "video", "download"],
+    nudges: [],
+    sublinks: [
+      {
+        heading: "See how it works",
+        links: [{ label: "Demo video", url: "https://onemsci-my.sharepoint.com/:v:/g/personal/namita_nair_msci_com/IQARSr2F0kFmTIZ6ObB9ttwwARmIt_x21HzglqhQNbsJOyc?e=8Avco8" }],
+      },
+    ],
+  },
+  {
+    id: "ideas-council",
+    name: "R&D and Product Ideas Council",
+    section: "strategy",
+    useWhen: "Use this to see who's presenting next at the R&D and Product Ideas Council.",
+    url: "https://onemsci.sharepoint.com/sites/RDDocuments/Lists/RD%20Ideas%20Council%20Presenter%20Rota/Next%20Up.aspx",
+    keywords: ["ideas council", "council", "present", "rota", "showcase", "product"],
+    nudges: [],
+  },
+  {
+    id: "strategy-gap-analyzer",
+    name: "Strategy Gap Analyzer",
+    section: "strategy",
+    useWhen: "Use this to see how your work lines up with the firm's strategy and where the gaps are.",
+    url: "https://strategy-gap-analyser.replit.app/",
+    keywords: ["strategy", "gap", "analysis", "analyser", "analyzer", "fit"],
+    nudges: [],
+  },
+  {
+    id: "delivery-dashboard",
+    name: "Delivery Dashboard",
+    section: "strategy",
+    useWhen: "Use this to see what's in flight and launching across product lines, segments, and solution groups.",
+    url: "https://msci-delivery.replit.app/#launch-viewer",
+    alsoListed: "idea-to-initiative",
+    keywords: ["delivery", "launch", "launches", "launch viewer", "in flight", "segments", "product lines"],
     nudges: [],
   },
 ];
@@ -277,7 +353,7 @@ export const kpiTeams: KpiTeam[] = [
     id: "ais", name: "AI & Strats", kpis: [
       { code: "AI&S-1", metric: "Replit Prototypes Created by R&D", value: "172", source: "Replit", resourceId: "prototype-hub" },
       { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on SkillsHub", value: "200", source: "SkillsHub", resourceId: "skills-hub" },
-      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog" },
+      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog", resourceId: "skills-catalog" },
     ],
   },
   {

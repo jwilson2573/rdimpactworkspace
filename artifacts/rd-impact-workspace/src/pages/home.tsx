@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
   ArrowUpRight, ArrowRight, Search, CornerDownLeft, Lightbulb, Hammer, NotebookPen, Gauge, Timer,
-  Link2, Sigma, ChevronRight, Globe, FlaskConical, CalendarDays, FileText, Megaphone, Users, Handshake, X, Command, ChevronDown, Download,
+  Link2, Sigma, ChevronRight, Globe, FlaskConical, CalendarDays, FileText, Megaphone, Users, Handshake, Compass, X, Command, ChevronDown, Download,
 } from "lucide-react";
 import {
   sections, resources, impactStages, kpiTeams, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
@@ -10,7 +10,7 @@ import {
 } from "@/data/workspace";
 import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
 
-const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: NotebookPen, save: Timer };
+const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: NotebookPen, save: Timer, strategy: Compass };
 const byId = (id: string) => resources.find((r) => r.id === id);
 const sectionOf = (id: SectionId) => sections.find((s) => s.id === id)!;
 
@@ -155,7 +155,7 @@ function StartRow({ jump }: { jump: (id: string) => void }) {
   return (
     <div>
       <SectionLabel>Start from what you need to do</SectionLabel>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {sections.map((s, i) => {
           const Icon = sectionIcon[s.id];
           return (
@@ -164,9 +164,9 @@ function StartRow({ jump }: { jump: (id: string) => void }) {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="h-4 w-4" /></span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold">"{s.verb}"</span>
-                <span className="block text-xs text-muted-foreground">{s.title}</span>
+                <span className="block text-xs text-muted-foreground">{s.tagline}</span>
               </span>
-              {i < 3 && <ChevronRight className="absolute -right-3 top-1/2 z-10 hidden h-4 w-4 -translate-y-1/2 text-muted-foreground/60 md:block" />}
+              {i < sections.length - 1 && <ChevronRight className="absolute -right-3 top-1/2 z-10 hidden h-4 w-4 -translate-y-1/2 text-muted-foreground/60 lg:block" />}
             </button>
           );
         })}
@@ -337,6 +337,12 @@ function ResourceCard({ r, hl, jump, i }: { r: Resource; hl: string | null; jump
         {r.url || r.sublinks ? <span className="h-2 w-2 mt-2.5 rounded-full bg-[hsl(150_60%_40%)]" title="Live link" /> : <span className="h-2 w-2 mt-2.5 rounded-full bg-muted-foreground/40" title="Link to be added" />}
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{r.useWhen}</p>
+      {r.alsoListed && byId(r.alsoListed) && (
+        <button onClick={() => jump(r.alsoListed!)} data-testid={`button-also-listed-${r.id}`}
+          className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-dashed border-primary/40 px-2.5 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-secondary">
+          <Link2 className="h-3 w-3" /> Also listed in {sectionOf(byId(r.alsoListed)!.section).title}
+        </button>
+      )}
       {r.nudges.length > 0 && (
         <div className="mt-4 space-y-1.5 border-l-2 border-primary/70 pl-3">
           <span className="text-[11px] font-bold uppercase tracking-widest text-primary">Don't forget</span>
@@ -712,7 +718,7 @@ function ResourcesTab({ hl, jump }: { hl: string | null; jump: (id: string) => v
     <div id="resources">
       <div className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
         <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Resources to support you</h1>
-        <p className="mt-1 text-sm text-muted-foreground">The tools to spark ideas, build with AI, save time, and log your impact.</p>
+        <p className="mt-1 text-sm text-muted-foreground">The tools to spark ideas, build and save time with AI, log your impact, and see how we fit into the larger strategy.</p>
         <div className="mt-6"><StartRow jump={jump} /></div>
       </div>
       {sections.map((s) => <NeedSection key={s.id} id={s.id} hl={hl} jump={jump} />)}
