@@ -155,16 +155,15 @@ function StartRow({ jump }: { jump: (id: string) => void }) {
   return (
     <div>
       <SectionLabel>Start from what you need to do</SectionLabel>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[0.9fr_1fr_1fr_1fr_1.4fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         {sections.map((s, i) => {
           const Icon = sectionIcon[s.id];
           return (
             <button key={s.id} onClick={() => jump(s.id)} data-testid={`button-flow-${s.id}`}
-              className="card-shadow group relative flex items-start gap-3 rounded-lg border border-border bg-card p-3.5 text-left transition-colors hover:border-primary/50">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="h-4 w-4" /></span>
+              className="card-shadow group relative flex h-full items-center gap-3 rounded-lg border border-border bg-card p-4 text-left transition-colors hover:border-primary/50">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="h-4 w-4" /></span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold leading-snug">"{s.verb}"</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{s.tagline}</span>
+                <span className="block text-[15px] font-semibold leading-snug md:text-base">"{s.verb}"</span>
               </span>
               {i < sections.length - 1 && <ChevronRight className="absolute -right-3 top-1/2 z-10 hidden h-4 w-4 -translate-y-1/2 text-muted-foreground/60 lg:block" />}
             </button>
