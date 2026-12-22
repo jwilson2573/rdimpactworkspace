@@ -5,10 +5,11 @@ import {
   Link2, Sigma, ChevronRight, Globe, FlaskConical, CalendarDays, FileText, Megaphone, Users, Handshake, Compass, X, Command, ChevronDown, Download,
 } from "lucide-react";
 import {
-  sections, resources, impactStages, kpiTeams, kpiFootnotes, kpiTeamNotes, KPI_REPORT_DATE, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
+  sections, resources, kpiFootnotes, kpiTeamNotes, teamContacts, jiraContactsTopic, jiraContactsResourceId, KPI_DASHBOARD_URL,
   type Resource, type SectionId,
 } from "@/data/workspace";
 import { qbrQuarters, type QbrQuarter } from "@/data/qbr";
+import { LiveKpisProvider, useLiveKpis } from "@/lib/liveKpis";
 
 const sectionIcon: Record<SectionId, typeof Lightbulb> = { spark: Lightbulb, build: Hammer, see: NotebookPen, save: Timer, strategy: Compass };
 const byId = (id: string) => resources.find((r) => r.id === id);
@@ -151,6 +152,29 @@ function Footnote({ code, prefix }: { code: string; prefix?: boolean }) {
     </p>
   );
 }
+function SyncBadge() {
+  const { status, reportDate, syncedAt, error } = useLiveKpis();
+  const synced = syncedAt ? new Date(syncedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground/80" data-testid="text-report-date">
+        <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Report date {reportDate}
+      </span>
+      {status === "live" && (
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="status-kpi-sync" title={synced ? `Jira last synced ${synced}` : undefined}>
+          <span className="h-2 w-2 rounded-full bg-[hsl(150_60%_40%)]" /> Live from KPI dashboard
+        </span>
+      )}
+      {status === "loading" && <span className="text-xs text-muted-foreground" data-testid="status-kpi-sync">Syncing with KPI dashboard…</span>}
+      {status === "error" && (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[hsl(38_92%_95%)] px-2.5 py-1.5 text-xs font-medium text-[hsl(30_80%_30%)]" data-testid="status-kpi-sync" title={error ?? undefined}>
+          Couldn't reach the KPI dashboard. Showing the saved {reportDate} numbers.
+        </span>
+      )}
+    </span>
+  );
+}
+
 const headlineCodes = (code: string) => code.split("+").map((c) => c.trim());
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -187,6 +211,7 @@ function StartRow({ jump }: { jump: (id: string) => void }) {
 }
 
 function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | null }) {
+  const { stages: impactStages } = useLiveKpis();
   return (
     <section id="impact" className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
       <div>
@@ -203,9 +228,7 @@ function ImpactHero({ jump, hl }: { jump: (id: string) => void; hl: string | nul
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 md:justify-end">
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground/80" data-testid="text-report-date">
-                <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Report date {KPI_REPORT_DATE}
-              </span>
+              <SyncBadge />
               <a href={KPI_DASHBOARD_URL} target="_blank" rel="noreferrer" data-testid="link-open-kpi-dashboard"
                 className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-[hsl(229_83%_44%)]">
                 Open full KPI dashboard <ArrowUpRight className="h-3.5 w-3.5" />
@@ -302,8 +325,9 @@ function KpiNudges({ jump }: { jump: (id: string) => void }) {
 }
 
 function TeamKpis({ jump, bare }: { jump: (id: string) => void; bare?: boolean }) {
+  const { teams: kpiTeams } = useLiveKpis();
   const [team, setTeam] = useState(kpiTeams[0].id);
-  const t = kpiTeams.find((x) => x.id === team)!;
+  const t = kpiTeams.find((x) => x.id === team) ?? kpiTeams[0];
   return (
     <div className={bare ? "" : "mt-6 border-t border-border pt-5"}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -671,6 +695,7 @@ function Finder({ open, onClose, jump }: { open: boolean; onClose: () => void; j
 }
 
 function Overview({ jump }: { jump: (id: string) => void }) {
+  const { stages: impactStages } = useLiveKpis();
   const latest = qbrQuarters[0];
   const named = teamContacts.filter((c) => c.poc).length;
   return (
@@ -678,13 +703,16 @@ function Overview({ jump }: { jump: (id: string) => void }) {
       <section id="overview" className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">R&D Impact Hub</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Find the right tool, log the work, and see how R&D is moving the firm.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Find the right tool, showcase your impact, and see how we are moving the firm.</p>
         </motion.div>
         <div className="mt-6"><StartRow jump={jump} /></div>
 
         <div className="mt-8">
           <div className="mb-3 flex items-end justify-between gap-3">
-            <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">R&D's impact at a glance</p>
+              <SyncBadge />
+            </div>
             <button onClick={() => jump("impact")} data-testid="button-overview-impact"
               className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
               See all KPIs <ArrowRight className="h-3.5 w-3.5" />
@@ -772,6 +800,7 @@ export default function Home() {
   }, []);
 
   return (
+    <LiveKpisProvider>
     <div className="min-h-[100dvh] bg-background">
       <Header onOpen={() => setOpen(true)} active={tab} setTab={setTab} />
       <main key={tab} data-testid={`tab-panel-${tab}`}>
@@ -796,5 +825,6 @@ export default function Home() {
       </footer>
       <Finder open={open} onClose={() => setOpen(false)} jump={jump} />
     </div>
+    </LiveKpisProvider>
   );
 }

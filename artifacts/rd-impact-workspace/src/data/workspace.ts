@@ -68,6 +68,8 @@ export interface ImpactStage {
   subtitle: string;
   headline: StageMetric & { calculated?: boolean; formula?: string; note?: string };
   parts: StageMetric[];
+  /** KPI codes summed into the headline, in display order (used to rebuild the formula from live numbers) */
+  formulaCodes?: string[];
   contribute: string;
   fedBy: string[];
 }
@@ -314,7 +316,8 @@ export const resources: Resource[] = [
   },
 ];
 
-// From the R&D KPI Dashboard export (R&D Operational Excellence). Update values each report.
+// Saved snapshot from the R&D KPI Dashboard. The page loads live numbers from the dashboard
+// through the API server; these values only show while loading or if the dashboard is unreachable.
 export const KPI_REPORT_DATE = "12/16/2026";
 
 // Top-line R&D impact funnel (IR&D KPIs). Values in $M.
@@ -333,6 +336,7 @@ export const impactStages: ImpactStage[] = [
       { code: "IR&D-5", label: "R&D-Contributed Pipeline", value: 72.6 },
       { code: "IR&D-3", label: "R&D-Originated Pipeline", value: 100.2 },
     ],
+    formulaCodes: ["IR&D-3", "IR&D-5"],
     contribute: "Build and demo it on Prototype Hub, and keep your initiative and epics current in Jira",
     fedBy: ["prototype-hub", "prdt-jira"],
   },
@@ -343,6 +347,7 @@ export const impactStages: ImpactStage[] = [
       { code: "IR&D-1", label: "R&D-Originated Launched", value: 33.1 },
       { code: "IR&D-2", label: "R&D-Contributed Launched", value: 73.3 },
     ],
+    formulaCodes: ["IR&D-1", "IR&D-2"],
     contribute: "Link launches back to the ideas and client meetings that started them",
     fedBy: ["prdt-jira", "client-meeting-log"],
   },
