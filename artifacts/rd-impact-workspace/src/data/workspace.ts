@@ -228,11 +228,11 @@ export const resources: Resource[] = [
   },
   {
     id: "skills-hub",
-    name: "Skills Hub",
+    name: "Skill Registry",
     section: "save",
-    useWhen: "Use this to find skills and plugins built by MSCI teams that take repetitive work off your plate.",
-    url: "https://onemsci.sharepoint.com/sites/SkillsHub",
-    keywords: ["skills", "plugins", "save time", "automation", "hours saved", "skillshub"],
+    useWhen: "Use this to find the list of MSCI-built skills that take repetitive work off your plate.",
+    url: "https://prodsec-portal.msciapps.com/skill-registry/skills/list",
+    keywords: ["skills", "skill registry", "registry", "save time", "automation", "hours saved", "skills hub", "skillshub", "ai skills"],
     nudges: [],
   },
   {
@@ -255,11 +255,11 @@ export const resources: Resource[] = [
   },
   {
     id: "skills-catalog",
-    name: "Skills Catalog",
+    name: "Plugin Registry",
     section: "save",
-    useWhen: "Use this to browse the full list of skills shared by MSCI teams and find one that fits your work.",
-    url: "https://onemsci.sharepoint.com/sites/SkillsHub/Lists/Skills%20Catalog/AllItems.aspx",
-    keywords: ["skills", "catalog", "catalogue", "list", "plugins", "ai skills"],
+    useWhen: "Use this to find the list of MSCI-built plugins and pick one that fits your work.",
+    url: "https://prodsec-portal.msciapps.com/skill-registry/plugins/list",
+    keywords: ["plugins", "plugin registry", "registry", "list", "catalog", "skills catalog", "save time"],
     nudges: [],
   },
   {
@@ -382,7 +382,7 @@ export const kpiTeams: KpiTeam[] = [
     id: "ais", name: "AI & Strats", kpis: [
       { code: "AI&S-1", metric: "Replit Prototypes Created by R&D", value: "172", source: "Replit", resourceId: "prototype-hub" },
       { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on SkillsHub", value: "200", source: "SkillsHub", resourceId: "skills-hub" },
-      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog", resourceId: "skills-catalog" },
+      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog", resourceId: "skills-hub" },
     ],
   },
   {
