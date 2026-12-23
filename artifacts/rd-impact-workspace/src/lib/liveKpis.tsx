@@ -50,6 +50,12 @@ export function mergeStages(f: Record<string, number | string>): ImpactStage[] {
   });
 }
 
+// The dashboard still uses the old Skills Hub / Skills catalog names; show the current registry names.
+const renameLegacy = (t: string) =>
+  t.replace(/shared on SkillsHub|on SkillsHub/g, (m) => m.replace("SkillsHub", "the Skill Registry and Plugin Registry"))
+    .replace(/^SkillsHub$/, "Skill & Plugin Registry")
+    .replace(/^Skills catalog$/i, "Skill Registry");
+
 export function mergeTeams(list: KpiSummary["kpis"]): KpiTeam[] {
   const teams: KpiTeam[] = kpiTeams.map((t) => ({ ...t, kpis: t.kpis.map((k) => ({ ...k })) }));
   for (const live of list) {
@@ -59,8 +65,8 @@ export function mergeTeams(list: KpiSummary["kpis"]): KpiTeam[] {
       teams.push(team);
     }
     const k = team.kpis.find((x) => x.code === live.code);
-    if (k) Object.assign(k, { metric: live.name, value: live.displayValue, source: live.source });
-    else team.kpis.push({ code: live.code, metric: live.name, value: live.displayValue, source: live.source });
+    if (k) Object.assign(k, { metric: renameLegacy(live.name), value: live.displayValue, source: renameLegacy(live.source) });
+    else team.kpis.push({ code: live.code, metric: renameLegacy(live.name), value: live.displayValue, source: renameLegacy(live.source) });
   }
   return teams;
 }

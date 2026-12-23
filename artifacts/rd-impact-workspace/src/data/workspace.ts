@@ -367,7 +367,7 @@ export const kpiFootnotes: Record<string, string> = {
   "IR&D-8": ird789,
   "IR&D-9": ird789,
   "AI&S-1": "Running total of Replit prototypes created by R&D through Q3 2026 (172); not Q3 activity alone.",
-  "AI&S-2": "Running total of MSCI Skills and Plugins on SkillsHub through Q3 2026 (200; baseline 25 on Apr 24, 2026).",
+  "AI&S-2": "Running total of MSCI Skills and Plugins on the Skill Registry and Plugin Registry through Q3 2026 (200; baseline 25 on Apr 24, 2026).",
   "AI&S-3": "Running total of hours saved by MSCI-owned Skills through Q3 2026 (56,400; baseline 13,750 on Apr 24, 2026).",
 };
 
@@ -381,8 +381,8 @@ export const kpiTeams: KpiTeam[] = [
   {
     id: "ais", name: "AI & Strats", kpis: [
       { code: "AI&S-1", metric: "Replit Prototypes Created by R&D", value: "172", source: "Replit", resourceId: "prototype-hub" },
-      { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on SkillsHub", value: "200", source: "SkillsHub", resourceId: "skills-hub" },
-      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skills catalog", resourceId: "skills-hub" },
+      { code: "AI&S-2", metric: "# of MSCI Skills and Plugins created by MSCI teams and shared on the Skill Registry and Plugin Registry", value: "200", source: "Skill & Plugin Registry", resourceId: "skills-hub" },
+      { code: "AI&S-3", metric: "# of hours saved using Skills", value: "56,400", source: "Skill Registry", resourceId: "skills-hub" },
     ],
   },
   {
