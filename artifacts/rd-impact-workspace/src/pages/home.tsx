@@ -20,9 +20,9 @@ type TabId = "overview" | "impact" | "resources" | "loop" | "people";
 const navItems: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "impact", label: "R&D's Impact" },
-  { id: "resources", label: "Resources to support you" },
+  { id: "resources", label: "Resources" },
   { id: "loop", label: "Communications" },
-  { id: "people", label: "Who to ask" },
+  { id: "people", label: "Support" },
 ];
 const isTab = (h: string): h is TabId => navItems.some((n) => n.id === h);
 /** which tab a jump target (resource id, section id or tab id) lives on */
@@ -842,7 +842,7 @@ function Overview({ jump }: { jump: (id: string) => void }) {
           </button>
           <button onClick={() => jump("people")} data-testid="button-overview-people"
             className="card-shadow group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 md:p-6">
-            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Users className="h-4 w-4 text-primary" /> Who to ask</span>
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Users className="h-4 w-4 text-primary" /> Support</span>
             <span className="mt-2 text-lg font-bold">{jiraContactsTopic}</span>
             <span className="mt-1 text-sm text-muted-foreground">Find your team's point of contact. {named} of {teamContacts.length} leadership teams have a named contact.</span>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Find your contact <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
@@ -857,7 +857,7 @@ function ResourcesTab({ hl, jump }: { hl: string | null; jump: (id: string) => v
   return (
     <div id="resources">
       <div className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
-        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Resources to support you</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Resources</h1>
         <p className="mt-1 text-sm text-muted-foreground">The tools to spark ideas, build and save time with AI, log your impact, and see how we fit into the larger strategy.</p>
         <div className="mt-6"><StartRow jump={jump} /></div>
       </div>
