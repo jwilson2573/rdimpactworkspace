@@ -110,6 +110,16 @@ export const resources: Resource[] = [
     ],
   },
   {
+    id: "scorecards-ideas",
+    name: "Solution Group Scorecards",
+    section: "spark",
+    useWhen: "Understand our firmwide ambitions by solution group to inform your next big idea.",
+    url: "https://msci-delivery.replit.app/strategy-execution/scorecards?solution=6",
+    alsoListed: "scorecards-strategy",
+    keywords: ["scorecards", "solution group", "solution groups", "strategy", "ambitions", "firmwide", "strategy execution"],
+    nudges: [],
+  },
+  {
     id: "prototype-hub",
     name: "Prototype Hub",
     section: "build",
@@ -312,6 +322,16 @@ export const resources: Resource[] = [
     url: "https://msci-delivery.replit.app/#launch-viewer",
     alsoListed: "idea-to-initiative",
     keywords: ["delivery", "launch", "launches", "launch viewer", "in flight", "segments", "product lines"],
+    nudges: [],
+  },
+  {
+    id: "scorecards-strategy",
+    name: "Solution Group Scorecards",
+    section: "strategy",
+    useWhen: "See what we're building and delivering across solution groups.",
+    url: "https://msci-delivery.replit.app/strategy-execution/scorecards?solution=6",
+    alsoListed: "scorecards-ideas",
+    keywords: ["scorecards", "solution group", "solution groups", "delivering", "building", "strategy execution"],
     nudges: [],
   },
 ];
