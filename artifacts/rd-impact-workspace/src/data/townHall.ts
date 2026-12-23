@@ -1,4 +1,4 @@
-// Town Hall summaries shown at the top of "Stay in the loop". Newest first.
+// Town Hall summaries shown at the top of "Communications". Newest first.
 
 export interface TownHallPoint {
   /** short bold lead-in */

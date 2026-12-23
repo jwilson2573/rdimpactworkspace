@@ -21,7 +21,7 @@ const navItems: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "impact", label: "R&D's Impact" },
   { id: "resources", label: "Resources to support you" },
-  { id: "loop", label: "Stay in the loop" },
+  { id: "loop", label: "Communications" },
   { id: "people", label: "Who to ask" },
 ];
 const isTab = (h: string): h is TabId => navItems.some((n) => n.id === h);
@@ -625,7 +625,7 @@ function Loop() {
     <section id="loop" className="bg-muted/60 border-y border-border">
       <div className="mx-auto max-w-7xl px-4 py-14 md:px-8 md:py-20">
         <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Same message, every desk</span>
-        <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Stay in the loop</h2>
+        <h2 className="font-display mt-1 text-2xl font-bold md:text-[26px]">Communications</h2>
         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><FileText className="h-4 w-4 text-primary" /> Town Hall takeaways, Quarterly Business Review decks, and the all-R&D recap that goes with each one.</p>
         <div className="mt-8 space-y-4">
           {townHalls.map((t) => <TownHallCard key={t.id} t={t} />)}
@@ -835,7 +835,7 @@ function Overview({ jump }: { jump: (id: string) => void }) {
         <div className="grid gap-4 md:grid-cols-2">
           <button onClick={() => jump("loop")} data-testid="button-overview-loop"
             className="card-shadow group flex flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 md:p-6">
-            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Megaphone className="h-4 w-4 text-primary" /> Stay in the loop · {latest.quarter}</span>
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><Megaphone className="h-4 w-4 text-primary" /> Communications · {latest.quarter}</span>
             <span className="mt-2 text-lg font-bold">{latest.recap?.subject ?? latest.deck.title}</span>
             {latest.recap && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{latest.recap.paragraphs.find((b): b is string => typeof b === "string")}</span>}
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Read the recap and open the QBR deck <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
